@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register | LancerFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#6366F1', dark: { bg: '#0F172A', card: '#1E293B', border: '#334155' } }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0F172A;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: .2;
+            animation: pulse 7s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.15)
+            }
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #6366F1, #06B6D4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex">
+
+    <!-- LEFT PANEL -->
+    <div class="hidden lg:flex lg:w-2/5 relative flex-col items-center justify-center overflow-hidden p-12"
+        style="background:linear-gradient(135deg,#0f172a,#1e1b4b)">
+        <div class="orb w-80 h-80 bg-indigo-600 -top-20 -left-20"></div>
+        <div class="orb w-60 h-60 bg-cyan-400 bottom-10 right-10" style="animation-delay:3s"></div>
+        <div class="relative z-10 text-center">
+            <div class="flex items-center justify-center gap-3 mb-10">
+                <div
+                    class="w-12 h-12 bg-gradient-to-br from-orange-500 to-amber-400 rounded-2xl flex items-center justify-center shadow-xl">
+                    <i class="fas fa-bolt text-white text-lg"></i>
+                </div>
+                <span class="text-3xl font-black gradient-text">LancerFlow</span>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-3">Join 10,000+ Freelancers</h2>
+            <p class="text-slate-400 text-sm mb-10 max-w-xs mx-auto">Start managing your freelance business like a pro
+                &mdash; for free!</p>
+            <div class="space-y-3 text-left max-w-xs mx-auto">
+                <div class="flex items-center gap-3 text-slate-300 text-sm"><i
+                        class="fas fa-check text-emerald-400 w-4"></i> Free forever plan &mdash; no credit card</div>
+                <div class="flex items-center gap-3 text-slate-300 text-sm"><i
+                        class="fas fa-check text-emerald-400 w-4"></i> Project &amp; client management</div>
+                <div class="flex items-center gap-3 text-slate-300 text-sm"><i
+                        class="fas fa-check text-emerald-400 w-4"></i> Professional invoice PDFs</div>
+                <div class="flex items-center gap-3 text-slate-300 text-sm"><i
+                        class="fas fa-check text-emerald-400 w-4"></i> AI business coaching</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="w-full lg:w-3/5 flex items-center justify-center p-8 lg:p-12 bg-dark-bg overflow-y-auto">
+        <div class="w-full max-w-lg">
+            <div class="flex items-center gap-2 mb-6 lg:hidden">
+                <div
+                    class="w-9 h-9 bg-gradient-to-br from-orange-500 to-amber-400 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-bolt text-white text-sm"></i>
+                </div>
+                <span class="text-xl font-bold gradient-text">LancerFlow</span>
+            </div>
+
+            <h1 class="text-3xl font-black text-white mb-2">Create Your Account &#x1F680;</h1>
+            <p class="text-slate-400 mb-8">Get started for free &mdash; no credit card required</p>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="mb-3 px-4 py-3 rounded-xl border text-sm bg-red-500/10 border-red-500/30 text-red-400">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1.5">First Name</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                        <p class="text-red-400 text-xs mt-1">{{ form.first_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1.5">Last Name</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                        <p class="text-red-400 text-xs mt-1">{{ form.last_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                    <p class="text-red-400 text-xs mt-1">{{ form.username.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Email Address</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <p class="text-red-400 text-xs mt-1">{{ form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Hourly Rate (optional)</label>
+                    {{ form.hourly_rate }}
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                        <p class="text-red-400 text-xs mt-1">{{ form.password1.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1.5">Confirm Password</label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                        <p class="text-red-400 text-xs mt-1">{{ form.password2.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <label class="flex items-start gap-3 pt-2 cursor-pointer">
+                    <input type="checkbox" required
+                        class="mt-0.5 w-4 h-4 rounded border-slate-600 bg-slate-800 checked:bg-orange-500 focus:ring-orange-500" />
+                    <span class="text-sm text-slate-400">I agree to the <a href="#"
+                            class="text-orange-400 hover:underline">Terms of Service</a> and <a href="#"
+                            class="text-orange-400 hover:underline">Privacy Policy</a></span>
+                </label>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl font-bold text-white text-sm mt-2"
+                    style="background:linear-gradient(135deg,#FF5C00,#E65200);"
+                    onmouseover="this.style.boxShadow='0 10px 30px rgba(255,92,0,0.4)'"
+                    onmouseout="this.style.boxShadow='none'">
+                    <i class="fas fa-user-plus mr-2"></i> Create My Account
+                </button>
+            </form>
+
+            <p class="text-center text-sm text-slate-500 mt-6">
+                Already have an account? <a href="{% url 'login' %}"
+                    class="text-indigo-400 hover:text-indigo-300 font-semibold transition-colors">Log in</a>
+            </p>
+        </div>
+    </div>
+</body>
+
+</html>

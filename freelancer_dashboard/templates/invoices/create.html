@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+<!-- v3-final-fix -->
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex items-center gap-2 text-slate-500 text-sm mb-6">
+        <a href="{% url 'invoice_list' %}" class="hover:text-white">Invoices</a>
+        <i class="fas fa-chevron-right text-xs"></i>
+        <span class="text-slate-300">{{ page_title }}</span>
+    </div>
+
+    <!-- Error Summary -->
+    {% if form.errors or formset.errors %}
+    <div
+        class="bg-red-500/10 border border-red-500/30 rounded-2xl p-5 mb-8 animate-in fade-in slide-in-from-top-4 duration-300">
+        <div class="flex items-center gap-3 text-red-400 mb-3">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h4 class="font-black uppercase tracking-widest text-xs">Validation Errors Found</h4>
+        </div>
+        <div class="space-y-2 text-sm text-slate-400">
+            {% if form.non_field_errors %}
+            {% for error in form.non_field_errors %}<p class="text-red-400 font-bold">• {{ error }}</p>{% endfor %}
+            {% endif %}
+
+            {% for field in form %}
+            {% if field.errors %}
+            <p><strong>{{ field.label }}:</strong> <span class="text-red-400">{{ field.errors|striptags }}</span></p>
+            {% endif %}
+            {% endfor %}
+
+            {% if formset.non_form_errors %}
+            {% for error in formset.non_form_errors %}<p class="text-red-400 font-bold">• {{ error }}</p>{% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="post" id="invoice-form">
+        {% csrf_token %}
+        <div class="grid lg:grid-cols-3 gap-5 mb-5">
+            <!-- Invoice Header -->
+            <div class="lg:col-span-2 bg-dark-card border border-dark-border rounded-2xl p-6 shadow-xl">
+                <h2 class="text-xl font-black text-white mb-5 flex items-center gap-3">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-primary/20 text-primary flex items-center justify-center text-sm"><i
+                            class="fas fa-file-invoice"></i></span>
+                    {{ page_title }}
+                </h2>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="lbl">Invoice Number {% if form.invoice_number.field.required %}<span
+                                class="text-primary">*</span>{% endif %}</label>
+                        {{ form.invoice_number }}
+                    </div>
+                    <div>
+                        <label class="lbl">Due Date {% if form.due_date.field.required %}<span
+                                class="text-primary">*</span>{% endif %}</label>
+                        {{ form.due_date }}
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="lbl">Client {% if form.client.field.required %}<span
+                                class="text-primary">*</span>{% endif %}</label>
+                        {{ form.client }}
+                    </div>
+                    <div>
+                        <label class="lbl">Project (optional)</label>
+                        {{ form.project }}
+                        <div id="project-hint">
+                            {% if not form.fields.project.queryset.exists %}
+                            <p class="text-[10px] text-orange-400 mt-1 font-bold">
+                                <i class="fas fa-info-circle mr-1"></i> No projects found.
+                                <a href="{% url 'project_create' %}" class="underline text-primary-light">Create one
+                                    first?</a>
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="lbl">Status</label>
+                        {{ form.status }}
+                    </div>
+                    <div>
+                        <label class="lbl">Tax (%)</label>
+                        {{ form.tax_percent }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Totals Card -->
+            <div class="bg-dark-card border border-dark-border rounded-2xl p-6 shadow-xl flex flex-col">
+                <h3 class="font-bold text-white mb-5 flex items-center gap-2">
+                    <i class="fas fa-calculator text-slate-500"></i> Summary
+                </h3>
+                <div class="space-y-4 mb-8 flex-1">
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-400 text-sm">Subtotal</span>
+                        <span class="text-white font-black" id="subtotal-display">₹0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-400" id="tax-label">Tax (0%)</span>
+                        <span class="text-white font-semibold" id="tax-display">₹0.00</span>
+                    </div>
+                    <div class="border-t border-dark-border pt-4 flex justify-between items-center">
+                        <span class="font-black text-white text-lg">Total</span>
+                        <span class="text-2xl font-black text-primary" id="total-display">₹0.00</span>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <button type="submit" name="action" value="save"
+                        class="btn-grad w-full py-4 rounded-xl text-white font-black shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:-translate-y-0.5 transition-all">
+                        <i class="fas fa-check-circle mr-2"></i>SAVE INVOICE
+                    </button>
+                    <a href="{% url 'invoice_list' %}"
+                        class="block w-full py-3 text-center border border-dark-border rounded-xl text-slate-500 hover:text-white hover:border-slate-500 transition-all text-xs font-bold uppercase tracking-widest">Cancel</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="bg-dark-card border border-dark-border rounded-2xl p-6 mb-5 shadow-xl">
+            <label class="lbl">Notes / Payment Terms</label>
+            {{ form.notes }}
+        </div>
+
+        <!-- Line Items -->
+        <div class="bg-dark-card border border-dark-border rounded-2xl p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="font-bold text-white flex items-center gap-2">
+                    <i class="fas fa-list text-slate-500"></i> Line Items
+                </h3>
+                <button type="button" onclick="addItem()"
+                    class="flex items-center gap-2 text-xs font-black bg-primary/10 text-primary hover:bg-primary/20 px-4 py-2.5 rounded-xl transition-all uppercase tracking-widest border border-primary/20">
+                    <i class="fas fa-plus"></i> Add Item
+                </button>
+            </div>
+
+            {{ formset.management_form }}
+
+            <div class="space-y-4" id="items-container">
+                <!-- Table Header -->
+                <div
+                    class="hidden lg:grid grid-cols-12 gap-4 text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 px-4">
+                    <div class="col-span-5">Description</div>
+                    <div class="col-span-2 text-center">Qty</div>
+                    <div class="col-span-2 text-center">Rate (₹)</div>
+                    <div class="col-span-2 text-right">Total</div>
+                    <div class="col-span-1"></div>
+                </div>
+
+                {% for item_form in formset %}
+                <div class="item-row grid grid-cols-12 gap-3 items-start bg-slate-900/50 border border-dark-border/50 rounded-2xl p-4 transition-all hover:border-primary/30"
+                    data-pk="{% if item_form.instance.pk %}{{ item_form.instance.pk }}{% endif %}">
+                    {{ item_form.id }}
+                    {% if item_form.DELETE %}
+                    <div class="hidden">{{ item_form.DELETE }}</div>
+                    {% endif %}
+
+                    <div class="col-span-12 lg:col-span-5 space-y-1">
+                        {{ item_form.description }}
+                        {% if item_form.description.errors %}
+                        <p class="text-[10px] text-red-400 font-bold px-1">{{ item_form.description.errors|striptags }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div class="col-span-12 lg:col-span-2 space-y-1">
+                        <div class="lg:hidden text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-widest pl-1">
+                            Quantity</div>
+                        {{ item_form.quantity }}
+                        {% if item_form.quantity.errors %}
+                        <p class="text-[10px] text-red-400 font-bold px-1">{{ item_form.quantity.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-span-12 lg:col-span-2 space-y-1">
+                        <div class="lg:hidden text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-widest pl-1">
+                            Rate (₹)</div>
+                        {{ item_form.rate }}
+                        {% if item_form.rate.errors %}
+                        <p class="text-[10px] text-red-400 font-bold px-1">{{ item_form.rate.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-span-6 lg:col-span-2 text-right pt-2 lg:pt-3">
+                        <div class="lg:hidden text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-widest">Total
+                        </div>
+                        <span class="text-base font-black text-white item-total">₹0.00</span>
+                    </div>
+                    <div class="col-span-6 lg:col-span-1 flex justify-end pt-1 lg:pt-2">
+                        <button type="button" onclick="removeItem(this)"
+                            class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 hover:text-red-400 hover:bg-red-400/10 transition-all">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .input-field {
+        width: 100%;
+        background: #0F172A;
+        border: 1px solid #334155;
+        border-radius: .875rem;
+        padding: .625rem 1rem;
+        color: #F1F5F9;
+        font-size: .875rem;
+        outline: none;
+        transition: all .2s;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .input-field:focus {
+        border-color: #FF5C00;
+        box-shadow: 0 0 0 3px rgba(255, 92, 0, 0.1), inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .input-field::placeholder {
+        color: #475569;
+    }
+
+    .lbl {
+        display: block;
+        font-size: .75rem;
+        font-weight: 800;
+        color: #94A3B8;
+        margin-bottom: .375rem;
+        text-transform: uppercase;
+        letter-spacing: .025em;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let itemCount = {{ formset.total_form_count }};
+
+    function calcTotals() {
+        let subtotal = 0;
+        document.querySelectorAll('.item-row').forEach(row => {
+            // Optimization: if row is hidden (marked for delete), don't count it
+            if (row.style.display === 'none') return;
+
+            const qtyEl = row.querySelector('.item-qty');
+            const rateEl = row.querySelector('.item-rate');
+
+            const qty = parseFloat(qtyEl?.value) || 0;
+            const rate = parseFloat(rateEl?.value) || 0;
+            const total = qty * rate;
+            subtotal += total;
+
+            const totalEl = row.querySelector('.item-total');
+            if (totalEl) totalEl.textContent = '₹' + total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        });
+
+        const taxPctEl = document.querySelector('input[name="tax_percent"]') || document.getElementById('id_tax_percent');
+        const taxPct = parseFloat(taxPctEl?.value) || 0;
+        const tax = subtotal * (taxPct / 100);
+        const total = subtotal + tax;
+
+        document.getElementById('subtotal-display').textContent = '₹' + subtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('tax-display').textContent = '₹' + tax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('tax-label').textContent = `Tax (${taxPct}%)`;
+        document.getElementById('total-display').textContent = '₹' + total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function addItem() {
+        const container = document.getElementById('items-container');
+        const totalForms = document.getElementById('id_items-TOTAL_FORMS');
+        const formHtml = `
+            <div class="item-row grid grid-cols-12 gap-3 items-start bg-slate-900/50 border border-dark-border/50 rounded-2xl p-4 transition-all hover:border-primary/30 animate-in fade-in zoom-in-95 duration-200">
+                <input type="hidden" name="items-${itemCount}-id" id="id_items-${itemCount}-id"/>
+                <div class="hidden"><input type="checkbox" name="items-${itemCount}-DELETE" id="id_items-${itemCount}-DELETE"/></div>
+                
+                <div class="col-span-12 lg:col-span-5">
+                    <input type="text" name="items-${itemCount}-description" class="input-field item-description" placeholder="Service description">
+                </div>
+                <div class="col-span-12 lg:col-span-2">
+                    <div class="lg:hidden text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-widest pl-1">Quantity</div>
+                    <input type="number" name="items-${itemCount}-quantity" class="input-field item-qty" placeholder="1" value="1" min="0" step="0.01">
+                </div>
+                <div class="col-span-12 lg:col-span-2">
+                    <div class="lg:hidden text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-widest pl-1">Rate (₹)</div>
+                    <input type="number" name="items-${itemCount}-rate" class="input-field item-rate" placeholder="0.00" min="0" step="0.01">
+                </div>
+                <div class="col-span-6 lg:col-span-2 text-right pt-2 lg:pt-3">
+                    <div class="lg:hidden text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-widest">Total</div>
+                    <span class="text-base font-black text-white item-total">₹0.00</span>
+                </div>
+                <div class="col-span-6 lg:col-span-1 flex justify-end pt-1 lg:pt-2">
+                    <button type="button" onclick="removeItem(this)" class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 hover:text-red-400 hover:bg-red-400/10 transition-all">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>`;
+        container.insertAdjacentHTML('beforeend', formHtml);
+        itemCount++;
+        totalForms.value = itemCount;
+        attachListeners();
+        calcTotals();
+    }
+
+    function removeItem(btn) {
+        const row = btn.closest('.item-row');
+        const deleteInput = row.querySelector('input[type="checkbox"][name*="DELETE"]');
+        if (deleteInput) {
+            deleteInput.checked = true;
+            row.style.display = 'none';
+        } else {
+            row.remove();
+        }
+        calcTotals();
+    }
+
+    function attachListeners() {
+        document.querySelectorAll('.item-row input').forEach(input => {
+            input.removeEventListener('input', calcTotals);
+            input.addEventListener('input', calcTotals);
+        });
+        const taxInput = document.querySelector('input[name="tax_percent"]') || document.getElementById('id_tax_percent');
+        if (taxInput) {
+            taxInput.removeEventListener('input', calcTotals);
+            taxInput.addEventListener('input', calcTotals);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        attachListeners();
+        calcTotals();
+    });
+</script>
+{% endblock %}

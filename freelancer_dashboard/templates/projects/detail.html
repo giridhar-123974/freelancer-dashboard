@@ -1,0 +1,352 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.title }}{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex items-start justify-between mb-6 flex-wrap gap-4">
+    <div>
+        <div class="flex items-center gap-2 text-slate-500 text-sm mb-2">
+            <a href="{% url 'project_list' %}" class="hover:text-white transition-colors">Projects</a>
+            <i class="fas fa-chevron-right text-xs"></i>
+            <span class="text-slate-300">{{ project.title }}</span>
+        </div>
+        <h2 class="text-2xl font-black text-white">{{ project.title }}</h2>
+        <p class="text-slate-400 text-sm mt-1">
+            {{ project.client.name }}{% if project.client.company %} · {{ project.client.company }}{% endif %}
+        </p>
+    </div>
+    <div class="flex items-center gap-3">
+        <span class="status-badge-{{ project.status }} text-sm px-3 py-1.5">{{ project.get_status_display }}</span>
+        <a href="{% url 'project_edit' project.pk %}"
+            class="px-4 py-2 bg-dark-card border border-dark-border hover:border-primary/40 rounded-xl text-sm text-slate-300 hover:text-white transition-all">
+            <i class="fas fa-edit mr-2"></i>Edit
+        </a>
+    </div>
+</div>
+
+<!-- Project Stats -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="bg-dark-card border border-dark-border rounded-xl p-4">
+        <p class="text-xs text-slate-500 mb-1">Budget</p>
+        <p class="text-xl font-black text-white">₹{{ project.budget|floatformat:0 }}</p>
+    </div>
+    <div class="bg-dark-card border border-dark-border rounded-xl p-4">
+        <p class="text-xs text-slate-500 mb-1">Deadline</p>
+        <p class="text-xl font-black text-white">{{ project.deadline|date:"M d"|default:"—" }}</p>
+    </div>
+    <div class="bg-dark-card border border-dark-border rounded-xl p-4">
+        <p class="text-xs text-slate-500 mb-1">Hours Logged</p>
+        <p class="text-xl font-black text-white">{{ project.total_hours }}h</p>
+    </div>
+    <div class="bg-dark-card border border-dark-border rounded-xl p-4">
+        <p class="text-xs text-slate-500 mb-1">Progress</p>
+        <p class="text-xl font-black text-white">{{ project.get_progress }}%</p>
+        <div class="mt-2 h-1.5 bg-dark-border rounded-full">
+            <div class="h-full rounded-full"
+                style="width:{{ project.get_progress }}%; background:linear-gradient(90deg,#FF5C00,#F59E0B)"></div>
+        </div>
+    </div>
+</div>
+
+{% if project.description %}
+<div class="bg-dark-card border border-dark-border rounded-xl p-5 mb-6">
+    <p class="text-sm text-slate-400">{{ project.description }}</p>
+</div>
+{% endif %}
+
+<!-- Tasks Kanban -->
+<div class="mb-6">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-white text-lg">
+            <i class="fas fa-tasks text-primary mr-2"></i>Tasks
+        </h3>
+    </div>
+
+    <!-- Add Task Form -->
+    <div class="bg-dark-card border border-dark-border rounded-xl p-5 mb-5">
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">
+            <i class="fas fa-plus-circle text-primary mr-1"></i> Add New Task
+        </p>
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            {% if task_form.errors %}
+            <div class="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500 text-xs">
+                {% for field, errors in task_form.errors.items %}
+                    {% for error in errors %}
+                        <p><i class="fas fa-exclamation-circle mr-1"></i> {{ field|title }}: {{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <!-- Row 1: Title (full width) -->
+            <div class="mb-3">
+                <label class="text-xs text-slate-400 font-semibold mb-1.5 block">Task Title *</label>
+                {{ task_form.title }}
+            </div>
+            <!-- Row 2: Priority + Due Date -->
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div>
+                    <label class="text-xs text-slate-400 font-semibold mb-1.5 block">Priority</label>
+                    {{ task_form.priority }}
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 font-semibold mb-1.5 block">Due Date</label>
+                    {{ task_form.due_date }}
+                </div>
+            </div>
+            <!-- Row 3: Save button — always visible -->
+            <button type="submit"
+                class="w-full btn-grad py-3 rounded-xl text-sm text-white font-black flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 hover:-translate-y-0.5 transition-all">
+                <i class="fas fa-save"></i> Save Task
+            </button>
+        </form>
+    </div>
+
+    <!-- Kanban Board -->
+    <div class="grid lg:grid-cols-3 gap-4">
+        <!-- To Do -->
+        <div class="bg-dark-card border border-dark-border rounded-xl overflow-hidden">
+            <div class="px-4 py-3 border-b border-dark-border flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                <h4 class="font-semibold text-slate-300 text-sm">To Do</h4>
+                <span class="ml-auto text-xs bg-slate-700 text-slate-400 px-2 py-0.5 rounded-full">{{ tasks_todo.count }}</span>
+            </div>
+            <div class="p-3 space-y-2 min-h-24">
+                {% for task in tasks_todo %}
+                <div class="bg-dark-border rounded-xl p-3">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <p class="text-sm text-slate-200 font-medium leading-snug">{{ task.title }}</p>
+                        <form method="post" action="{% url 'task_delete' task.pk %}">{% csrf_token %}
+                            <button type="submit" class="text-slate-600 hover:text-danger transition-colors ml-1"><i
+                                    class="fas fa-times text-xs"></i></button>
+                        </form>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="text-xs px-2 py-0.5 rounded-full {% if task.priority == 'high' %}bg-danger/20 text-red-400{% elif task.priority == 'medium' %}bg-amber-500/20 text-amber-400{% else %}bg-slate-700 text-slate-400{% endif %}">
+                                {{ task.get_priority_display }}
+                            </span>
+                            {% if task.due_date %}
+                            <span class="text-xs text-slate-500">{{ task.due_date|date:"M d" }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="updateTaskStatus({{ task.pk }}, 'progress')" class="task-move-btn"
+                                title="Move to In Progress">
+                                <i class="fas fa-arrow-right text-xs"></i>
+                            </button>
+                            <button onclick="updateTaskStatus({{ task.pk }}, 'done')" class="task-done-btn"
+                                title="Mark as Done">
+                                <i class="fas fa-check text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-xs text-slate-600 text-center py-4">No tasks</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- In Progress -->
+        <div class="bg-dark-card border border-dark-border rounded-xl overflow-hidden">
+            <div class="px-4 py-3 border-b border-dark-border flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <h4 class="font-semibold text-slate-300 text-sm">In Progress</h4>
+                <span class="ml-auto text-xs bg-slate-700 text-slate-400 px-2 py-0.5 rounded-full">{{ tasks_progress.count }}</span>
+            </div>
+            <div class="p-3 space-y-2 min-h-24">
+                {% for task in tasks_progress %}
+                <div class="bg-dark-border rounded-xl p-3 border-l-2 border-amber-400">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <p class="text-sm text-slate-200 font-medium leading-snug">{{ task.title }}</p>
+                        <form method="post" action="{% url 'task_delete' task.pk %}">{% csrf_token %}
+                            <button type="submit" class="text-slate-600 hover:text-danger transition-colors"><i
+                                    class="fas fa-times text-xs"></i></button>
+                        </form>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex gap-2">
+                            <span class="text-xs px-2 py-0.5 rounded-full {% if task.priority == 'high' %}bg-danger/20 text-red-400{% elif task.priority == 'medium' %}bg-amber-500/20 text-amber-400{% else %}bg-slate-700 text-slate-400{% endif %}">{{ task.get_priority_display }}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="updateTaskStatus({{ task.pk }}, 'todo')" class="task-move-btn"
+                                title="Move back to To Do">
+                                <i class="fas fa-arrow-left text-xs"></i>
+                            </button>
+                            <button onclick="updateTaskStatus({{ task.pk }}, 'done')" class="task-done-btn"
+                                title="Mark as Done">
+                                <i class="fas fa-check text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-xs text-slate-600 text-center py-4">No tasks</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Done -->
+        <div class="bg-dark-card border border-dark-border rounded-xl overflow-hidden">
+            <div class="px-4 py-3 border-b border-dark-border flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <h4 class="font-semibold text-slate-300 text-sm">Done</h4>
+                <span class="ml-auto text-xs bg-slate-700 text-slate-400 px-2 py-0.5 rounded-full">{{ tasks_done.count }}</span>
+            </div>
+            <div class="p-3 space-y-2 min-h-24">
+                {% for task in tasks_done %}
+                <div class="bg-dark-border rounded-xl p-3 border-l-2 border-emerald-400 opacity-75">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm text-slate-400 line-through leading-snug">{{ task.title }}</p>
+                        <div class="flex items-center gap-1">
+                            <button onclick="updateTaskStatus({{ task.pk }}, 'progress')" class="task-move-btn"
+                                title="Move back to In Progress">
+                                <i class="fas fa-arrow-left text-xs"></i>
+                            </button>
+                            <form method="post" action="{% url 'task_delete' task.pk %}">{% csrf_token %}
+                                <button type="submit" class="text-slate-600 hover:text-danger transition-colors"><i
+                                        class="fas fa-times text-xs"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-xs text-slate-600 text-center py-4">No tasks</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Invoices for this project -->
+{% if invoices %}
+<div class="bg-dark-card border border-dark-border rounded-xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-dark-border flex items-center justify-between">
+        <h3 class="font-bold text-white">Invoices</h3>
+        <a href="{% url 'invoice_create' %}" class="text-xs text-primary-light hover:underline">+ New Invoice</a>
+    </div>
+    <div class="divide-y divide-dark-border">
+        {% for invoice in invoices %}
+        <div class="px-5 py-3 flex items-center justify-between hover:bg-dark-hover transition-colors">
+            <div>
+                <a href="{% url 'invoice_detail' invoice.pk %}"
+                    class="text-sm font-medium text-slate-200 hover:text-white">#{{ invoice.invoice_number }}</a>
+                <p class="text-xs text-slate-500">Due: {{ invoice.due_date|date:"M d, Y" }}</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="status-badge-{{ invoice.status }}">{{ invoice.get_status_display }}</span>
+                <span class="font-bold text-white">₹{{ invoice.total|floatformat:2 }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .input-field {
+        width: 100%;
+        background: #0F172A;
+        border: 1px solid #334155;
+        border-radius: .75rem;
+        padding: .625rem 1rem;
+        color: #F1F5F9;
+        font-size: .875rem;
+        transition: border-color .2s, box-shadow .2s;
+        outline: none;
+    }
+
+    .input-field:focus {
+        border-color: #FF5C00;
+        box-shadow: 0 0 0 3px rgba(255, 92, 0, 0.12);
+    }
+
+    .input-field::placeholder {
+        color: #475569;
+    }
+
+    input[type="date"].input-field::-webkit-calendar-picker-indicator {
+        filter: invert(0.6) sepia(1) saturate(5) hue-rotate(340deg);
+        cursor: pointer;
+        opacity: 0.8;
+        transform: scale(1.1);
+    }
+
+    input[type="date"].input-field::-webkit-calendar-picker-indicator:hover {
+        opacity: 1;
+    }
+
+    .task-move-btn {
+        width: 26px;
+        height: 26px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #1E293B;
+        color: #94A3B8;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .task-move-btn:hover {
+        border-color: #FF5C00;
+        color: #FF853D;
+        background: rgba(255, 92, 0, 0.1);
+    }
+
+    .task-done-btn {
+        width: 26px;
+        height: 26px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #1E293B;
+        color: #94A3B8;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .task-done-btn:hover {
+        border-color: #10B981;
+        color: #34D399;
+        background: rgba(16, 185, 129, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function updateTaskStatus(taskId, newStatus) {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        fetch(`/projects/task/${taskId}/status/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+            },
+            body: JSON.stringify({ status: newStatus }),
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Failed to update task status.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to update task status.');
+            });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,327 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}LancerFlow{% endblock %} | AI LancerFlow OS</title>
+  <meta name="description"
+    content="AI-powered freelancer dashboard — manage projects, invoices, time tracking, and get AI coaching." />
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT: '#FF5C00', dark: '#E65200', light: '#FF853D' },
+            secondary: '#F59E0B',
+            danger: '#EF4444',
+            surface: {
+              light: '#f8fafc',
+              dark: '#0F172A',
+            },
+            dark: {
+              card: '#1E293B',
+              border: '#334155',
+              hover: '#263248',
+            }
+          },
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+
+  <link rel="stylesheet" href="{% static 'css/custom.css' %}" />
+  <style>
+    [x-cloak] {
+      display: none !important;
+    }
+
+    body.dark {
+      background-color: #0F172A !important;
+      color: #F1F5F9 !important;
+    }
+
+    body.dark .bg-surface-light {
+      background-color: #0F172A !important;
+    }
+
+    body.dark .text-slate-900 {
+      color: #F1F5F9 !important;
+    }
+
+    .nav-link {
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover {
+      color: #FF5C00;
+    }
+
+    .nav-link-active {
+      color: #FF5C00;
+      background: rgba(255, 92, 0, 0.1);
+      border-radius: 0.5rem;
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+  {% block extra_js_head %}{% endblock %}
+</head>
+
+<body class="bg-surface-light text-slate-900 font-sans antialiased transition-colors duration-300" x-data="{ 
+    sidebarOpen: true, 
+    mobileOpen: false, 
+    darkMode: localStorage.getItem('darkMode') === 'true'
+  }" x-init="$watch('darkMode', val => {
+    localStorage.setItem('darkMode', val);
+    document.documentElement.classList.toggle('dark', val);
+  }); document.documentElement.classList.toggle('dark', darkMode);" :class="{ 'dark': darkMode }">
+
+  {% if user.is_authenticated %}
+  <!-- ======================== APP SHELL ======================== -->
+  <div class="flex h-screen overflow-hidden">
+
+    <!-- Sidebar Backdrop (mobile) -->
+    <div x-show="mobileOpen" @click="mobileOpen = false" class="fixed inset-0 z-20 bg-black/70 lg:hidden"
+      x-transition:enter="transition-opacity duration-300" x-transition:leave="transition-opacity duration-300"></div>
+
+    <!-- ---- SIDEBAR ---- -->
+    <aside :class="sidebarOpen ? 'w-64' : 'w-16'"
+      class="hidden lg:flex flex-col border-r border-slate-200 dark:border-dark-border transition-all duration-300 overflow-hidden flex-shrink-0 bg-white dark:bg-dark-card">
+      <!-- Logo -->
+      <div class="flex items-center gap-3 px-4 py-5 border-b border-slate-200 dark:border-dark-border flex-shrink-0">
+        <div
+          class="w-9 h-9 bg-gradient-to-br from-orange-500 to-amber-400 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
+          <i class="fas fa-bolt text-white text-sm"></i>
+        </div>
+        <span x-show="sidebarOpen" class="text-lg font-black dark:text-white"
+          style="background:linear-gradient(135deg,#FF5C00,#F59E0B);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">LancerFlow</span>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 overflow-y-auto py-4 px-2 space-y-1">
+
+        <p x-show="sidebarOpen" class="text-xs font-bold text-slate-600 uppercase tracking-widest px-3 py-2 mb-1">Main
+        </p>
+
+        <a href="{% url 'dashboard' %}"
+          class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}nav-link-active{% endif %}">
+          <i class="fas fa-tachometer-alt w-5 text-center flex-shrink-0"></i>
+          <span x-show="sidebarOpen" class="truncate">Dashboard</span>
+        </a>
+
+        <a href="{% url 'project_list' %}"
+          class="nav-link {% if 'project' in request.resolver_match.url_name %}nav-link-active{% endif %}">
+          <i class="fas fa-folder-open w-5 text-center flex-shrink-0"></i>
+          <span x-show="sidebarOpen" class="truncate">Projects</span>
+        </a>
+
+        <a href="{% url 'client_list' %}"
+          class="nav-link {% if 'client' in request.resolver_match.url_name %}nav-link-active{% endif %}">
+          <i class="fas fa-users w-5 text-center flex-shrink-0"></i>
+          <span x-show="sidebarOpen" class="truncate">Clients</span>
+        </a>
+
+        <a href="{% url 'invoice_list' %}"
+          class="nav-link {% if request.resolver_match.url_name == 'invoice_list' %}nav-link-active{% endif %}">
+          <i class="fas fa-file-invoice-indian-rupee w-5 text-center flex-shrink-0"></i>
+          <span x-show="sidebarOpen" class="truncate">Invoices</span>
+        </a>
+
+        <a href="{% url 'timetracker' %}"
+          class="nav-link {% if 'timetracker' in request.resolver_match.url_name or 'timer' in request.resolver_match.url_name %}nav-link-active{% endif %}">
+          <i class="fas fa-clock w-5 text-center flex-shrink-0"></i>
+          <span x-show="sidebarOpen" class="truncate">Time Tracker</span>
+        </a>
+
+        <p x-show="sidebarOpen" class="text-xs font-bold text-slate-600 uppercase tracking-widest px-3 py-2 mt-4 mb-1">
+          AI Tools</p>
+
+        <a href="{% url 'ai_chat' %}"
+          class="nav-link {% if 'ai' in request.resolver_match.url_name %}nav-link-active{% endif %}">
+          <i class="fas fa-robot w-5 text-center flex-shrink-0"></i>
+          <span x-show="sidebarOpen" class="truncate">AI Coach</span>
+          <span x-show="sidebarOpen"
+            class="ml-auto text-xs bg-purple-500/30 text-purple-300 px-1.5 py-0.5 rounded-full text-center">AI</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="border-t border-slate-200 dark:border-dark-border p-3 flex-shrink-0">
+        <a href="{% url 'profile' %}"
+          class="nav-link flex items-center gap-3 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-dark-hover {% if request.resolver_match.url_name == 'profile' %}nav-link-active{% endif %}">
+          {% if user.profile.avatar %}
+          <img src="{{ user.profile.avatar.url }}" class="w-7 h-7 rounded-full object-cover flex-shrink-0" alt="" />
+          {% else %}
+          <div
+            class="w-7 h-7 rounded-full bg-gradient-to-br from-orange-500 to-amber-400 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+            {{ user.first_name|first|upper|default:user.username|first|upper }}
+          </div>
+          {% endif %}
+          <div class="min-w-0 flex-1" x-show="sidebarOpen">
+            <p class="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
+              {{ user.get_full_name|default:user.username }}
+            </p>
+            <p class="text-xs text-slate-500 truncate">{{ user.email }}</p>
+          </div>
+        </a>
+
+        <!-- Toggle Collapse -->
+        <button @click="sidebarOpen = !sidebarOpen"
+          class="mt-2 w-full flex items-center justify-center py-2 text-slate-500 hover:text-primary hover:bg-slate-100 dark:hover:bg-dark-hover rounded-lg transition-all">
+          <i :class="sidebarOpen ? 'fa-chevron-left' : 'fa-chevron-right'" class="fas text-xs"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar -->
+    <aside x-show="mobileOpen"
+      class="fixed inset-y-0 left-0 z-30 w-64 flex flex-col border-r border-dark-border lg:hidden"
+      style="background:#1E293B;" x-transition:enter="transition transform duration-300"
+      x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0"
+      x-transition:leave="transition transform duration-300" x-transition:leave-start="translate-x-0"
+      x-transition:leave-end="-translate-x-full">
+      <div class="flex items-center justify-between px-4 py-5 border-b border-dark-border">
+        <span class="text-lg font-black"
+          style="background:linear-gradient(135deg,#FF5C00,#F59E0B);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">LancerFlow</span>
+        <button @click="mobileOpen = false" class="text-slate-400 hover:text-white"><i
+            class="fas fa-times"></i></button>
+      </div>
+      <nav class="flex-1 overflow-y-auto py-4 px-2 space-y-1">
+        <a href="{% url 'dashboard' %}" @click="mobileOpen=false"
+          class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}nav-link-active{% endif %}"><i
+            class="fas fa-tachometer-alt w-5 text-center"></i>Dashboard</a>
+        <a href="{% url 'project_list' %}" @click="mobileOpen=false"
+          class="nav-link {% if 'project' in request.resolver_match.url_name %}nav-link-active{% endif %}"><i
+            class="fas fa-folder-open w-5 text-center"></i>Projects</a>
+        <a href="{% url 'client_list' %}" @click="mobileOpen=false"
+          class="nav-link {% if 'client' in request.resolver_match.url_name %}nav-link-active{% endif %}"><i
+            class="fas fa-users w-5 text-center"></i>Clients</a>
+        <a href="{% url 'invoice_list' %}" @click="mobileOpen=false"
+          class="nav-link {% if 'invoice' in request.resolver_match.url_name %}nav-link-active{% endif %}"><i
+            class="fas fa-file-invoice-indian-rupee w-5 text-center"></i>Invoices</a>
+        <a href="{% url 'timetracker' %}" @click="mobileOpen=false"
+          class="nav-link {% if 'timetracker' in request.resolver_match.url_name %}nav-link-active{% endif %}"><i
+            class="fas fa-clock w-5 text-center"></i>Time Tracker</a>
+        <a href="{% url 'ai_chat' %}" @click="mobileOpen=false"
+          class="nav-link {% if 'ai' in request.resolver_match.url_name %}nav-link-active{% endif %}"><i
+            class="fas fa-robot w-5 text-center"></i>AI Coach</a>
+        <a href="{% url 'profile' %}" @click="mobileOpen=false" class="nav-link"><i
+            class="fas fa-user w-5 text-center"></i>Profile</a>
+      </nav>
+    </aside>
+
+    <!-- ---- MAIN CONTENT AREA ---- -->
+    <div class="flex-1 flex flex-col overflow-hidden bg-white dark:bg-dark-bg">
+
+      <!-- Top Bar -->
+      <header
+        class="flex-shrink-0 flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-dark-border bg-white dark:bg-dark-card">
+        <!-- Mobile menu btn -->
+        <button @click="mobileOpen = true"
+          class="lg:hidden p-2 text-slate-400 hover:text-white rounded-lg transition-colors">
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Page title -->
+        <div class="hidden lg:block">
+          <h1 class="text-sm font-semibold text-slate-300">{% block page_title %}{% endblock %}</h1>
+        </div>
+
+        <!-- Right actions -->
+        <div class="flex items-center gap-3 ml-auto">
+          <!-- Dark Mode Toggle -->
+          <button @click="darkMode = !darkMode"
+            class="p-2 text-slate-500 hover:text-primary bg-slate-100 dark:bg-dark-bg hover:bg-slate-200 dark:hover:bg-dark-hover border border-slate-200 dark:border-dark-border rounded-xl transition-all"
+            title="Toggle Dark Mode">
+            <i class="fas" :class="darkMode ? 'fa-sun' : 'fa-moon'"></i>
+          </button>
+
+          <!-- Quick actions -->
+          <a href="{% url 'project_create' %}"
+            class="hidden md:flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-white bg-slate-100 dark:bg-dark-bg hover:bg-primary border border-slate-200 dark:border-dark-border px-3 py-1.5 rounded-xl transition-all">
+            <i class="fas fa-plus text-xs"></i> New Project
+          </a>
+          <a href="{% url 'timetracker' %}"
+            class="hidden md:flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-white bg-slate-100 dark:bg-dark-bg hover:bg-primary border border-slate-200 dark:border-dark-border px-3 py-1.5 rounded-xl transition-all">
+            <i class="fas fa-clock text-xs"></i> Track Time
+          </a>
+
+          <!-- Logout -->
+          <a href="{% url 'logout' %}"
+            class="p-2 text-slate-500 hover:text-danger hover:bg-red-50 dark:hover:bg-danger/10 rounded-xl transition-all"
+            title="Logout">
+            <i class="fas fa-sign-out-alt"></i>
+          </a>
+
+          <!-- Avatar -->
+          <a href="{% url 'profile' %}">
+            {% if user.profile.avatar %}
+            <img src="{{ user.profile.avatar.url }}" class="w-8 h-8 rounded-xl object-cover ring-2 ring-primary/30"
+              alt="" />
+            {% else %}
+            <div
+              class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center text-white text-xs font-bold ring-2 ring-primary/30">
+              {{ user.first_name|first|upper|default:user.username|first|upper }}
+            </div>
+            {% endif %}
+          </a>
+        </div>
+      </header>
+
+      <!-- Flash Messages -->
+      {% if messages %}
+      <div class="px-5 pt-4 space-y-2">
+        {% for message in messages %}
+        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
+          x-transition:leave="transition-opacity duration-300" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium
+          {% if message.tags == 'error' %}bg-danger/10 border border-danger/30 text-red-400
+          {% elif message.tags == 'warning' %}bg-amber-500/10 border border-amber-500/30 text-amber-400
+          {% elif message.tags == 'success' %}bg-emerald-500/10 border border-emerald-500/30 text-emerald-400
+          {% else %}bg-primary/10 border border-primary/30 text-indigo-300{% endif %}">
+          <i
+            class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% elif message.tags == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %} flex-shrink-0"></i>
+          <span>{{ message }}</span>
+          <button @click="show = false" class="ml-auto opacity-60 hover:opacity-100 transition-opacity"><i
+              class="fas fa-times"></i></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Page Content -->
+      <main class="flex-1 overflow-y-auto p-5 lg:p-6">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- ======================== UNAUTHENTICATED ======================== -->
+  {% block public_content %}{% endblock %}
+  {% endif %}
+
+  <!-- Scripts -->
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{% static 'js/main.js' %}"></script>
+  <script>AOS.init({ duration: 600, once: true, offset: 50 });</script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

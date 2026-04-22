@@ -1,0 +1,910 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LancerFlow — The AI-Powered Workspace for Elite Freelancers</title>
+    <meta name="description"
+        content="The all-in-one platform for Indian freelancers. Manage projects, clients, invoices, track time, and grow your business with a personal AI Business Coach." />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { DEFAULT: '#FF5C00', dark: '#E65200', light: '#FF853D' },
+                        secondary: '#F59E0B',
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
+        body {
+            background: #FFFFFF;
+            color: #1E293B;
+            transition: background-color 0.3s, color 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body.dark {
+            background: #0A0F1E;
+            color: #F1F5F9;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #FF5C00, #F59E0B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 92, 0, 0.1);
+        }
+
+        .dark .nav-glass {
+            background: rgba(10, 15, 30, 0.92);
+            border-bottom: 1px solid rgba(255, 92, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FF5C00, #E65200);
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(255, 92, 0, 0.35);
+        }
+
+        .card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 1.25rem;
+        }
+
+        .dark .card {
+            background: #0F172A;
+            border: 1px solid rgba(255, 92, 0, 0.12);
+        }
+
+        .feature-card {
+            transition: all 0.35s;
+            border: 1px solid #E2E8F0;
+        }
+
+        .dark .feature-card {
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: #111827;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 50px rgba(255, 92, 0, 0.1);
+            border-color: rgba(255, 92, 0, 0.3);
+        }
+
+        .step-line {
+            position: absolute;
+            top: 35px;
+            left: calc(50% + 56px);
+            width: calc(100% - 112px);
+            height: 2px;
+            background: linear-gradient(90deg, #FF5C00, #F59E0B);
+            opacity: 0.3;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.07;
+            animation: float 10s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateY(-20px) scale(1.05);
+            }
+        }
+
+        .glow-border {
+            border: 1px solid rgba(255, 92, 0, 0.3);
+            box-shadow: 0 0 30px rgba(255, 92, 0, 0.08);
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+        }
+
+        .dark .step-card {
+            background: #0F172A;
+            border-color: rgba(255, 255, 255, 0.07);
+        }
+
+        .about-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 92, 0, 0.08);
+            border: 1px solid rgba(255, 92, 0, 0.2);
+            color: #FF5C00;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border-radius: 999px;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0
+            }
+
+            100% {
+                background-position: 200% 0
+            }
+        }
+
+        .shimmer-btn {
+            background: linear-gradient(90deg, #FF5C00 0%, #F59E0B 50%, #FF5C00 100%);
+            background-size: 200% auto;
+            animation: shimmer 3s linear infinite;
+        }
+    </style>
+</head>
+
+<body x-data="{ darkMode: localStorage.getItem('darkMode') === 'true' }" x-init="$watch('darkMode', val => {
+    localStorage.setItem('darkMode', val);
+    document.documentElement.classList.toggle('dark', val);
+}); document.documentElement.classList.toggle('dark', darkMode);" :class="{ 'dark': darkMode }">
+
+    <!-- ═══════════════════════════════════════════════ NAVBAR -->
+    <nav class="nav-glass fixed top-0 left-0 right-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-9 h-9 bg-gradient-to-br from-orange-500 to-amber-400 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/30">
+                    <i class="fas fa-bolt text-white text-sm"></i>
+                </div>
+                <span class="text-xl font-black gradient-text">LancerFlow</span>
+            </div>
+            <div class="hidden md:flex items-center gap-8 text-slate-600 dark:text-slate-300 text-sm font-semibold">
+                <a href="#features" class="hover:text-primary transition-colors">Features</a>
+                <a href="#how-it-works" class="hover:text-primary transition-colors">How It Works</a>
+                <a href="#about" class="hover:text-primary transition-colors">About</a>
+                <a href="#testimonials" class="hover:text-primary transition-colors">Reviews</a>
+            </div>
+            <div class="flex items-center gap-3">
+                <button @click="darkMode = !darkMode"
+                    class="p-2.5 rounded-xl text-slate-500 hover:text-primary hover:bg-orange-50 dark:hover:bg-orange-500/10 transition-all"
+                    title="Toggle Dark Mode">
+                    <i class="fas" :class="darkMode ? 'fa-sun' : 'fa-moon'"></i>
+                </button>
+                <a href="{% url 'login' %}"
+                    class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:text-primary transition-colors font-semibold">Login</a>
+                <a href="{% url 'register' %}"
+                    class="btn-primary px-5 py-2.5 rounded-xl text-sm font-bold text-white shadow-lg shadow-orange-500/25">Get
+                    Started Free</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════ HERO -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 pb-16">
+        <div class="orb w-[500px] h-[500px] bg-orange-500 top-10 -left-40"></div>
+        <div class="orb w-[400px] h-[400px] bg-indigo-500 bottom-10 -right-20" style="animation-delay:4s"></div>
+        <div class="orb w-[300px] h-[300px] bg-amber-400 top-1/3 right-1/4" style="animation-delay:7s"></div>
+        <!-- Dot Grid -->
+        <div class="absolute inset-0 opacity-[0.03] dark:opacity-[0.05]"
+            style="background-image:radial-gradient(circle,#FF5C00 1px,transparent 1px);background-size:32px 32px">
+        </div>
+
+        <div class="relative z-10 text-center max-w-5xl mx-auto px-6">
+            <div class="about-badge mb-8 mx-auto w-fit" data-aos="fade-down">
+                <i class="fas fa-sparkles"></i> AI-Powered Freelancer Operating System
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black leading-[1.05] mb-6 text-slate-900 dark:text-white"
+                data-aos="fade-up" data-aos-delay="100">
+                Build Your Freelance<br /><span class="gradient-text">Empire with AI Strategy</span>
+            </h1>
+            <p class="text-lg md:text-xl text-slate-500 dark:text-slate-400 mb-10 max-w-2xl mx-auto leading-relaxed"
+                data-aos="fade-up" data-aos-delay="200">
+                The ultimate workspace to manage clients, projects, invoices, and growth—specifically designed for
+                elite freelancers who demand more.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16" data-aos="fade-up"
+                data-aos-delay="300">
+                <a href="{% url 'register' %}"
+                    class="shimmer-btn px-8 py-4 rounded-2xl text-lg font-bold text-white w-full sm:w-auto shadow-xl shadow-orange-500/30 flex items-center justify-center gap-3">
+                    <i class="fas fa-rocket"></i> Start for Free Today
+                </a>
+                <a href="{% url 'login' %}"
+                    class="px-8 py-4 rounded-2xl text-lg font-semibold text-slate-600 dark:text-slate-300 border-2 border-slate-200 dark:border-slate-700 hover:border-primary hover:text-primary transition-all w-full sm:w-auto">
+                    <i class="fas fa-sign-in-alt mr-2"></i> Login to Dashboard
+                </a>
+            </div>
+
+            <!-- Dashboard Preview Card -->
+            <div class="relative" data-aos="fade-up" data-aos-delay="400">
+                <div
+                    class="p-[2px] rounded-3xl bg-gradient-to-r from-orange-500 via-amber-400 to-orange-600 shadow-2xl shadow-orange-500/20">
+                    <div class="bg-slate-900 rounded-3xl p-6">
+                        <!-- Top Bar -->
+                        <div class="flex items-center gap-2 mb-5">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <div class="flex-1 h-6 bg-slate-800 rounded-lg ml-3 flex items-center px-3">
+                                <span class="text-slate-500 text-xs">app.lancerflow.in/dashboard/</span>
+                            </div>
+                        </div>
+                        <!-- KPI Stats Row -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                            <div class="stat-card p-4 text-left">
+                                <div class="w-7 h-7 bg-emerald-500/20 rounded-lg flex items-center justify-center mb-2">
+                                    <i class="fas fa-indian-rupee-sign text-emerald-400 text-xs"></i>
+                                </div>
+                                <p class="text-xs text-slate-500 mb-1">Revenue</p>
+                                <p class="text-lg font-black text-white">₹1,24,500</p>
+                                <span class="text-xs text-emerald-400 font-bold">↑ 18% this month</span>
+                            </div>
+                            <div class="stat-card p-4 text-left">
+                                <div class="w-7 h-7 bg-indigo-500/20 rounded-lg flex items-center justify-center mb-2">
+                                    <i class="fas fa-folder text-indigo-400 text-xs"></i>
+                                </div>
+                                <p class="text-xs text-slate-500 mb-1">Projects</p>
+                                <p class="text-lg font-black text-white">14</p>
+                                <span class="text-xs text-indigo-400 font-bold">6 active</span>
+                            </div>
+                            <div class="stat-card p-4 text-left">
+                                <div class="w-7 h-7 bg-cyan-500/20 rounded-lg flex items-center justify-center mb-2">
+                                    <i class="fas fa-clock text-cyan-400 text-xs"></i>
+                                </div>
+                                <p class="text-xs text-slate-500 mb-1">Hours</p>
+                                <p class="text-lg font-black text-white">186h</p>
+                                <span class="text-xs text-cyan-400 font-bold">This month</span>
+                            </div>
+                            <div class="stat-card p-4 text-left">
+                                <div class="w-7 h-7 bg-amber-500/20 rounded-lg flex items-center justify-center mb-2">
+                                    <i class="fas fa-file-invoice text-amber-400 text-xs"></i>
+                                </div>
+                                <p class="text-xs text-slate-500 mb-1">Invoices</p>
+                                <p class="text-lg font-black text-white">8</p>
+                                <span class="text-xs text-amber-400 font-bold">₹32,000 pending</span>
+                            </div>
+                        </div>
+                        <!-- Chart Bar Mockup -->
+                        <div class="h-20 bg-slate-800/60 rounded-xl flex items-end justify-around px-4 pb-3 gap-2">
+                            <div class="flex flex-col items-center gap-1">
+                                <div class="w-6 rounded-t bg-gradient-to-t from-orange-600 to-orange-400"
+                                    style="height:30px"></div>
+                                <span class="text-[9px] text-slate-500">Sep</span>
+                            </div>
+                            <div class="flex flex-col items-center gap-1">
+                                <div class="w-6 rounded-t bg-gradient-to-t from-orange-600 to-orange-400"
+                                    style="height:45px"></div>
+                                <span class="text-[9px] text-slate-500">Oct</span>
+                            </div>
+                            <div class="flex flex-col items-center gap-1">
+                                <div class="w-6 rounded-t bg-gradient-to-t from-orange-600 to-orange-400"
+                                    style="height:35px"></div>
+                                <span class="text-[9px] text-slate-500">Nov</span>
+                            </div>
+                            <div class="flex flex-col items-center gap-1">
+                                <div class="w-6 rounded-t bg-gradient-to-t from-orange-600 to-amber-400"
+                                    style="height:55px"></div>
+                                <span class="text-[9px] text-slate-500">Dec</span>
+                            </div>
+                            <div class="flex flex-col items-center gap-1">
+                                <div class="w-6 rounded-t bg-gradient-to-t from-orange-600 to-amber-400"
+                                    style="height:42px"></div>
+                                <span class="text-[9px] text-slate-500">Jan</span>
+                            </div>
+                            <div class="flex flex-col items-center gap-1">
+                                <div class="w-6 rounded-t bg-gradient-to-t from-amber-500 to-yellow-400"
+                                    style="height:65px"></div>
+                                <span class="text-[9px] text-slate-500">Feb</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Floating Badges -->
+                <div
+                    class="absolute -top-4 -right-4 bg-white dark:bg-slate-800 px-4 py-2 rounded-xl shadow-xl border border-orange-500/20 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200">AI Coach Live</span>
+                </div>
+                <div
+                    class="absolute -bottom-4 -left-4 bg-white dark:bg-slate-800 px-4 py-2 rounded-xl shadow-xl border border-orange-500/20">
+                    <p class="text-[10px] text-slate-400 font-bold">SUCCESS RATE</p>
+                    <p class="text-lg font-black text-slate-900 dark:text-white">98.4%</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ FEATURES SECTION -->
+    <section id="features" class="py-28 bg-slate-50 dark:bg-slate-900/40">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20" data-aos="fade-up">
+                <div class="about-badge mb-5 mx-auto w-fit">Everything You Need</div>
+                <h2 class="text-4xl md:text-5xl font-black mb-4 text-slate-900 dark:text-white">
+                    One Platform. <span class="gradient-text">All Features.</span>
+                </h2>
+                <p class="text-slate-500 dark:text-slate-400 text-lg max-w-2xl mx-auto">
+                    Stop juggling 5 different apps. LancerFlow brings your entire freelance operation into one seamless
+                    workspace.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                <!-- Feature 1: Projects -->
+                <div class="feature-card rounded-2xl p-8 bg-white dark:bg-slate-900" data-aos="fade-up"
+                    data-aos-delay="0">
+                    <div
+                        class="w-14 h-14 bg-orange-500/10 rounded-2xl flex items-center justify-center mb-6 text-orange-500 text-2xl">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-900 dark:text-white mb-3">Project Management</h3>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-5">
+                        Create and manage freelance projects with full details — client, budget, deadline, and status. A
+                        live Kanban board lets you organize tasks into <strong
+                            class="text-slate-700 dark:text-slate-300">To Do → In Progress → Done</strong>. Track
+                        completion percentage in real time.
+                    </p>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-orange-500"></i> Kanban task board per project</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-orange-500"></i> Task priority (Low / Medium / High)</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-orange-500"></i> Filter by Active / Completed / Paused</div>
+                    </div>
+                </div>
+
+                <!-- Feature 2: Clients -->
+                <div class="feature-card rounded-2xl p-8 bg-white dark:bg-slate-900" data-aos="fade-up"
+                    data-aos-delay="100">
+                    <div
+                        class="w-14 h-14 bg-indigo-500/10 rounded-2xl flex items-center justify-center mb-6 text-indigo-500 text-2xl">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-900 dark:text-white mb-3">Client Directory</h3>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-5">
+                        Maintain a professional database of all your clients. Store contact details, company name,
+                        phone, email, and private notes. Each client automatically shows their <strong
+                            class="text-slate-700 dark:text-slate-300">linked projects and total project count</strong>.
+                    </p>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-indigo-500"></i> Full contact info per client</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-indigo-500"></i> Private notes for each relationship</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-indigo-500"></i> One-click email via mailto link</div>
+                    </div>
+                </div>
+
+                <!-- Feature 3: Invoices -->
+                <div class="feature-card rounded-2xl p-8 bg-white dark:bg-slate-900" data-aos="fade-up"
+                    data-aos-delay="200">
+                    <div
+                        class="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-6 text-emerald-500 text-2xl">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-900 dark:text-white mb-3">Invoice Generator</h3>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-5">
+                        Create professional invoices with multiple line items, automatic GST tax calculation, and total
+                        computation. Mark invoices as <strong class="text-slate-700 dark:text-slate-300">Draft → Sent →
+                            Paid → Overdue</strong>. Download as PDF in one click.
+                    </p>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-emerald-500"></i> Multi-line item invoices with ₹</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-emerald-500"></i> GST / tax auto-calculation</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-emerald-500"></i> Professional PDF export</div>
+                    </div>
+                </div>
+
+                <!-- Feature 4: Time Tracker -->
+                <div class="feature-card rounded-2xl p-8 bg-white dark:bg-slate-900" data-aos="fade-up"
+                    data-aos-delay="300">
+                    <div
+                        class="w-14 h-14 bg-cyan-500/10 rounded-2xl flex items-center justify-center mb-6 text-cyan-500 text-2xl">
+                        <i class="fas fa-stopwatch"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-900 dark:text-white mb-3">Time Tracker</h3>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-5">
+                        Start and stop a live timer for any project or task. The timer shows hours:minutes:seconds in
+                        real time. Every session is saved and summarized in a <strong
+                            class="text-slate-700 dark:text-slate-300">weekly chart by project</strong>. Know exactly
+                        where your time goes.
+                    </p>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-cyan-500"></i> Live running timer with start/stop</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-cyan-500"></i> Sessions logged per project/task</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-cyan-500"></i> Weekly hours bar chart</div>
+                    </div>
+                </div>
+
+                <!-- Feature 5: AI Coach -->
+                <div class="feature-card rounded-2xl p-8 bg-white dark:bg-slate-900" data-aos="fade-up"
+                    data-aos-delay="400">
+                    <div
+                        class="w-14 h-14 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-6 text-purple-500 text-2xl">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-900 dark:text-white mb-3">AI Business Coach</h3>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-5">
+                        Chat with our advanced Business AI — your personal business mentor. Ask about <strong
+                            class="text-slate-700 dark:text-slate-300">pricing, contracts, finding clients, handling
+                            difficult clients, scope creep</strong>, or any freelance challenge. Conversations saved
+                        with history.
+                    </p>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-purple-500"></i> Powered by GPT-4 Advanced Intelligence</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-purple-500"></i> Full conversation history sidebar</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-purple-500"></i> Advice specific to freelancers</div>
+                    </div>
+                </div>
+
+                <!-- Feature 6: Dashboard Analytics -->
+                <div class="feature-card rounded-2xl p-8 bg-white dark:bg-slate-900" data-aos="fade-up"
+                    data-aos-delay="500">
+                    <div
+                        class="w-14 h-14 bg-amber-500/10 rounded-2xl flex items-center justify-center mb-6 text-amber-500 text-2xl">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-900 dark:text-white mb-3">Analytics Dashboard</h3>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-5">
+                        Your financial command center. See <strong class="text-slate-700 dark:text-slate-300">monthly
+                            revenue, 6-month revenue chart, client-wise revenue breakdown, weekly productivity</strong>,
+                        project success rate, and pending invoice value — all on one screen.
+                    </p>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-amber-500"></i> 6-month revenue bar chart</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-amber-500"></i> Client revenue doughnut chart</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i
+                                class="fas fa-check text-amber-500"></i> Success rate & productivity score</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ HOW IT WORKS -->
+    <section id="how-it-works" class="py-28">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20" data-aos="fade-up">
+                <div class="about-badge mb-5 mx-auto w-fit">Step by Step</div>
+                <h2 class="text-4xl md:text-5xl font-black mb-4 text-slate-900 dark:text-white">
+                    Get Started in <span class="gradient-text">4 Simple Steps</span>
+                </h2>
+                <p class="text-slate-500 dark:text-slate-400 text-lg max-w-xl mx-auto">
+                    From zero to a fully operational freelance business in under 10 minutes.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-4 gap-8 relative">
+                <!-- Connector Lines (desktop only) -->
+                <div
+                    class="hidden md:block absolute top-8 left-[25%] right-[25%] h-0.5 bg-gradient-to-r from-orange-500 to-amber-400 opacity-20">
+                </div>
+
+                <!-- Step 1 -->
+                <div class="text-center group" data-aos="fade-up" data-aos-delay="0">
+                    <div class="relative inline-block mb-6">
+                        <div
+                            class="w-16 h-16 bg-gradient-to-br from-orange-500 to-amber-400 rounded-2xl flex items-center justify-center text-white text-2xl shadow-xl shadow-orange-500/30 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div
+                            class="absolute -top-2 -right-2 w-6 h-6 bg-orange-500 rounded-full text-white text-xs font-black flex items-center justify-center">
+                            1</div>
+                    </div>
+                    <h4 class="font-black text-lg text-slate-900 dark:text-white mb-3">Register & Set Up</h4>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Create your free account. Add
+                        your name, company, hourly rate, and profile photo. Your workspace is instantly ready.</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="text-center group" data-aos="fade-up" data-aos-delay="150">
+                    <div class="relative inline-block mb-6">
+                        <div
+                            class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center text-white text-2xl shadow-xl shadow-indigo-500/30 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div
+                            class="absolute -top-2 -right-2 w-6 h-6 bg-indigo-500 rounded-full text-white text-xs font-black flex items-center justify-center">
+                            2</div>
+                    </div>
+                    <h4 class="font-black text-lg text-slate-900 dark:text-white mb-3">Add Clients & Projects</h4>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Add your clients with contact
+                        details. Then create projects linked to those clients with budgets, deadlines, and task
+                        breakdowns.</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="text-center group" data-aos="fade-up" data-aos-delay="300">
+                    <div class="relative inline-block mb-6">
+                        <div
+                            class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-cyan-500 rounded-2xl flex items-center justify-center text-white text-2xl shadow-xl shadow-emerald-500/30 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-stopwatch"></i>
+                        </div>
+                        <div
+                            class="absolute -top-2 -right-2 w-6 h-6 bg-emerald-500 rounded-full text-white text-xs font-black flex items-center justify-center">
+                            3</div>
+                    </div>
+                    <h4 class="font-black text-lg text-slate-900 dark:text-white mb-3">Track Time & Invoice</h4>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Use the live timer while you
+                        work. Once done, generate a professional ₹ invoice with GST and download it as a PDF to send
+                        your client.</p>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="text-center group" data-aos="fade-up" data-aos-delay="450">
+                    <div class="relative inline-block mb-6">
+                        <div
+                            class="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center text-white text-2xl shadow-xl shadow-purple-500/30 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div
+                            class="absolute -top-2 -right-2 w-6 h-6 bg-purple-500 rounded-full text-white text-xs font-black flex items-center justify-center">
+                            4</div>
+                    </div>
+                    <h4 class="font-black text-lg text-slate-900 dark:text-white mb-3">Grow with AI Coach</h4>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Ask the AI Business Coach
+                        anything — how to raise rates, win clients, write contracts. Get expert-level guidance, 24/7,
+                        for free.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ ABOUT SECTION -->
+    <section id="about" class="py-28 bg-slate-50 dark:bg-slate-900/40 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <!-- Left: AI Chat Mockup -->
+                <div class="relative" data-aos="fade-right">
+                    <div class="relative z-10 bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-2xl glow-border">
+                        <!-- Header -->
+                        <div class="flex items-center gap-4 mb-8 pb-6 border-b border-slate-100 dark:border-slate-800">
+                            <div
+                                class="w-12 h-12 bg-gradient-to-br from-orange-500 to-amber-400 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-black text-slate-900 dark:text-white">AI Business Coach</h4>
+                                <div class="flex items-center gap-2 mt-0.5">
+                                    <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                                    <span
+                                        class="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">Always
+                                        Active</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Chat Messages -->
+                        <div class="space-y-5">
+                            <div class="flex justify-end">
+                                <div
+                                    class="bg-indigo-600 text-white px-5 py-3 rounded-2xl rounded-tr-none text-sm font-medium max-w-[85%] shadow">
+                                    "How do I charge more without losing my existing clients?"
+                                </div>
+                            </div>
+                            <div class="flex gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-orange-100 dark:bg-orange-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                    <i class="fas fa-bolt text-orange-500 text-xs"></i>
+                                </div>
+                                <div
+                                    class="bg-slate-100 dark:bg-slate-800 px-5 py-4 rounded-2xl rounded-tl-none text-sm text-slate-700 dark:text-slate-200 max-w-[90%]">
+                                    <p class="font-semibold mb-2">Great question! Here's a 3-step strategy:</p>
+                                    <p class="text-slate-500 dark:text-slate-400 text-xs leading-relaxed"><span
+                                            class="text-orange-500 font-bold">1.</span> Switch from hourly to
+                                        value-based pricing<br /><span class="text-orange-500 font-bold">2.</span> Show
+                                        ROI data from past projects<br /><span
+                                            class="text-orange-500 font-bold">3.</span> Give 30-day advance notice with
+                                        a clear rationale</p>
+                                </div>
+                            </div>
+                            <div class="flex justify-end">
+                                <div
+                                    class="bg-indigo-600/80 text-white px-5 py-3 rounded-2xl rounded-tr-none text-sm font-medium max-w-[85%] shadow">
+                                    "Should I use a contract for every project?"
+                                </div>
+                            </div>
+                            <div class="flex gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-orange-100 dark:bg-orange-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                    <i class="fas fa-bolt text-orange-500 text-xs"></i>
+                                </div>
+                                <div
+                                    class="bg-slate-100 dark:bg-slate-800 px-5 py-4 rounded-2xl rounded-tl-none text-sm text-slate-700 dark:text-slate-200 max-w-[90%]">
+                                    <p class="font-semibold text-emerald-600 dark:text-emerald-400">Absolutely YES —
+                                        even for friends.</p>
+                                    <p class="text-xs text-slate-400 mt-1">A contract protects you from scope creep,
+                                        late payments, and disputes. I can help you draft one right now...</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Input Bar -->
+                        <div class="mt-6 flex items-center gap-3 bg-slate-50 dark:bg-slate-800 rounded-xl px-4 py-3">
+                            <input type="text" placeholder="Ask your AI Coach anything..."
+                                class="bg-transparent flex-1 text-sm text-slate-500 outline-none" disabled />
+                            <button
+                                class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center text-white text-xs">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Floating Stats -->
+                    <div
+                        class="absolute -bottom-6 -right-6 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-orange-500/20 p-4 flex items-center gap-3 z-20">
+                        <div class="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-chart-line text-emerald-500"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Avg Rate Increase
+                            </p>
+                            <p class="text-xl font-black text-slate-900 dark:text-white">+40%</p>
+                        </div>
+                    </div>
+                    <div
+                        class="absolute -top-6 -left-6 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-indigo-500/20 p-4 flex items-center gap-3 z-20">
+                        <div class="w-10 h-10 bg-indigo-500/10 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-users text-indigo-500"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Users</p>
+                            <p class="text-xl font-black text-slate-900 dark:text-white">10,000+</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: About Content -->
+                <div data-aos="fade-left">
+                    <div class="about-badge mb-6">About LancerFlow</div>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6 leading-tight">
+                        Built for Freelancers<br />Who Think <span class="gradient-text">Big</span>
+                    </h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-lg leading-relaxed mb-8">
+                        LancerFlow is a full-stack freelancer management platform built with Django and Python. It
+                        combines project management, client tracking, invoice generation, time tracking, and AI-powered
+                        business coaching into one seamless experience — designed specifically for the Indian freelance
+                        market.
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-4 mb-10">
+                        <div class="card p-5 dark:bg-slate-900">
+                            <i class="fas fa-shield-alt text-orange-500 mb-3 text-xl"></i>
+                            <h5 class="font-black text-slate-900 dark:text-white text-sm mb-1">Your Data, Your Control
+                            </h5>
+                            <p class="text-xs text-slate-500">All your data is private and tied only to your account. No
+                                sharing, no selling.</p>
+                        </div>
+                        <div class="card p-5 dark:bg-slate-900">
+                            <i class="fas fa-moon text-indigo-500 mb-3 text-xl"></i>
+                            <h5 class="font-black text-slate-900 dark:text-white text-sm mb-1">Dark Mode Ready</h5>
+                            <p class="text-xs text-slate-500">Switch between beautiful light and dark themes with one
+                                click, saved automatically.</p>
+                        </div>
+                        <div class="card p-5 dark:bg-slate-900">
+                            <i class="fas fa-file-pdf text-emerald-500 mb-3 text-xl"></i>
+                            <h5 class="font-black text-slate-900 dark:text-white text-sm mb-1">Professional PDF Invoices
+                            </h5>
+                            <p class="text-xs text-slate-500">Generate branded, print-ready PDF invoices with GST
+                                calculations in seconds.</p>
+                        </div>
+                        <div class="card p-5 dark:bg-slate-900">
+                            <i class="fas fa-brain text-purple-500 mb-3 text-xl"></i>
+                            <h5 class="font-black text-slate-900 dark:text-white text-sm mb-1">GPT-4 Powered</h5>
+                            <p class="text-xs text-slate-500">Our AI coach runs on the world's most capable large language models for strategy advice.</p>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'register' %}"
+                        class="btn-primary px-8 py-4 rounded-2xl text-white font-bold text-lg shadow-xl shadow-orange-500/25 inline-flex items-center gap-3">
+                        <i class="fas fa-rocket"></i> Join Free — No Credit Card Needed
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ TESTIMONIALS -->
+    <section id="testimonials" class="py-28">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <div class="about-badge mb-5 mx-auto w-fit">Real Reviews</div>
+                <h2 class="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-3">
+                    What Freelancers <span class="gradient-text">Say</span>
+                </h2>
+                <p class="text-slate-500 dark:text-slate-400">Join thousands of freelancers already earning more with
+                    LancerFlow.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="card p-7 dark:bg-slate-900" data-aos="fade-up" data-aos-delay="0">
+                    <div class="flex text-amber-400 mb-4">★★★★★</div>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm mb-6 leading-relaxed">"LancerFlow completely
+                        transformed my freelance business. I went from chasing invoices manually to having everything
+                        automated. The AI coach helped me raise my rates by 40%!"</p>
+                    <div class="flex items-center gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <div
+                            class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-sm">
+                            S</div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900 dark:text-white">Sarah M.</p>
+                            <p class="text-slate-400 text-xs">UI/UX Designer, Bengaluru</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card p-7 dark:bg-slate-900" data-aos="fade-up" data-aos-delay="150">
+                    <div class="flex text-amber-400 mb-4">★★★★★</div>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm mb-6 leading-relaxed">"The time tracker is
+                        incredibly accurate and the invoice PDF looks so professional. My clients actually pay faster
+                        now because everything looks legitimate and credible."</p>
+                    <div class="flex items-center gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <div
+                            class="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold text-sm">
+                            J</div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900 dark:text-white">Jake T.</p>
+                            <p class="text-slate-400 text-xs">Full-Stack Developer, Pune</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card p-7 dark:bg-slate-900" data-aos="fade-up" data-aos-delay="300">
+                    <div class="flex text-amber-400 mb-4">★★★★★</div>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm mb-6 leading-relaxed">"I manage 12 clients now
+                        with zero stress. The project Kanban board and AI coach are absolute game changers. I doubled my
+                        income in just 3 months using this platform!"</p>
+                    <div class="flex items-center gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <div
+                            class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-white font-bold text-sm">
+                            A</div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900 dark:text-white">Aisha K.</p>
+                            <p class="text-slate-400 text-xs">Content Strategist, Mumbai</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ FINAL CTA -->
+    <section class="py-28 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500"></div>
+        <div class="absolute inset-0 opacity-10"
+            style="background-image:radial-gradient(circle,#fff 1px,transparent 1px);background-size:28px 28px"></div>
+        <div class="relative z-10 max-w-3xl mx-auto text-center px-6" data-aos="fade-up">
+            <div
+                class="inline-flex items-center gap-2 bg-white/20 border border-white/30 text-white text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-8">
+                <i class="fas fa-rocket"></i> Start Your Journey Today
+            </div>
+            <h2 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight">
+                Ready to Build Your<br />Freelance Empire?
+            </h2>
+            <p class="text-white/80 text-lg mb-10 leading-relaxed">
+                Join 10,000+ freelancers across India who use LancerFlow to manage their business, track their time,
+                invoice professionally, and grow with AI coaching — all 100% free.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="{% url 'register' %}"
+                    class="bg-white text-orange-600 px-10 py-4 rounded-2xl text-lg font-black shadow-2xl hover:shadow-white/30 hover:-translate-y-1 transition-all inline-flex items-center justify-center gap-3">
+                    <i class="fas fa-rocket"></i> Start for Free — Takes 30 Seconds
+                </a>
+                <a href="{% url 'login' %}"
+                    class="border-2 border-white/50 text-white px-8 py-4 rounded-2xl text-lg font-bold hover:bg-white/10 transition-all inline-flex items-center justify-center gap-3">
+                    <i class="fas fa-sign-in-alt"></i> Already have an account?
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ FOOTER -->
+    <footer class="bg-slate-900 pt-24 pb-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 mb-16">
+                <!-- Brand -->
+                <div class="lg:col-span-1">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-amber-500 rounded-xl flex items-center justify-center text-white">
+                            <i class="fas fa-bolt text-lg"></i>
+                        </div>
+                        <span class="text-2xl font-black text-white italic">LancerFlow</span>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                        The ultimate operating system for modern freelancers in India. Manage clients, invoices, time, and strategy in one beautiful dashboard.
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <a href="#" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-orange-600 hover:text-white transition-all"><i class="fab fa-twitter text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-orange-600 hover:text-white transition-all"><i class="fab fa-linkedin-in text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-orange-600 hover:text-white transition-all"><i class="fab fa-instagram text-sm"></i></a>
+                    </div>
+                </div>
+
+                <!-- Product -->
+                <div>
+                    <h4 class="text-white font-bold mb-6">Product</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#features" class="text-slate-400 hover:text-orange-500 text-sm transition-colors">Features</a></li>
+                        <li><a href="#how-it-works" class="text-slate-400 hover:text-orange-500 text-sm transition-colors">How It Works</a></li>
+                        <li><a href="{% url 'login' %}" class="text-slate-400 hover:text-orange-500 text-sm transition-colors">Login</a></li>
+                        <li><a href="{% url 'register' %}" class="text-slate-400 hover:text-orange-500 text-sm transition-colors">Register</a></li>
+                    </ul>
+                </div>
+
+                <!-- Support -->
+                <div>
+                    <h4 class="text-white font-bold mb-6">Support</h4>
+                    <ul class="space-y-4">
+                        <li><a href="mailto:support@freelancerpro.in" class="text-slate-400 hover:text-orange-500 text-sm transition-colors">support@freelancerpro.in</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-orange-500 text-sm transition-colors">Documentation</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-orange-500 text-sm transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-orange-500 text-sm transition-colors">Terms of Service</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Bottom Line -->
+            <div class="pt-12 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
+                <p class="text-slate-500 text-xs">
+                    &copy; 2026 LancerFlow. All rights reserved.
+                </p>
+                <div class="flex items-center gap-1.5 px-4 py-2 bg-slate-800/50 rounded-xl border border-slate-800">
+                    <p class="text-slate-400 text-[10px] uppercase font-black tracking-[0.2em]">
+                        Made with <i class="fas fa-heart text-red-500 mx-1"></i> in India
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════════ SCRIPTS -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>AOS.init({ duration: 700, once: true, offset: 80 });</script>
+</body>
+
+</html>

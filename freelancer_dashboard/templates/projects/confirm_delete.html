@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Delete Project{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto text-center py-16">
+    <div class="w-20 h-20 bg-danger/10 rounded-3xl flex items-center justify-center mx-auto mb-5">
+        <i class="fas fa-trash text-3xl text-danger"></i>
+    </div>
+    <h2 class="text-2xl font-black text-white mb-3">Delete Project?</h2>
+    <p class="text-slate-400 mb-8">Are you sure you want to delete <strong class="text-white">"{{ project.title }}"</strong>? This will also delete all tasks and time entries for this project.</p>
+    <div class="flex justify-center gap-4">
+        <a href="{% url 'project_detail' project.pk %}"
+            class="px-6 py-3 border border-dark-border rounded-xl text-slate-300 hover:text-white transition-all">Cancel</a>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit"
+                class="px-6 py-3 bg-danger hover:bg-red-600 text-white rounded-xl font-bold transition-all"><i
+                    class="fas fa-trash mr-2"></i>Yes, Delete</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,577 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Overview{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<div class="mb-10" data-aos="fade-down" x-data="{ 
+    getGreeting() {
+        const hour = new Date().getHours();
+        if (hour < 12) return 'Good morning';
+        if (hour < 18) return 'Good afternoon';
+        return 'Good evening';
+    }
+}">
+    <h2 class="text-3xl font-black text-slate-800 dark:text-white">
+        <span x-text="getGreeting()"></span>, {{ user.first_name|default:user.username }}! Let's make today count. ⚡
+    </h2>
+    {% if active_projects == 0 or total_clients == 0 %}
+    <!-- Getting Started Checklist -->
+    <div class="bg-gradient-to-br from-slate-900 to-slate-800 border border-white/10 rounded-[2.5rem] p-8 mb-10 text-white shadow-2xl relative overflow-hidden"
+        data-aos="zoom-in">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-primary/20 blur-[100px] -mr-32 -mt-32"></div>
+        <div class="relative z-10">
+            <div class="flex items-center gap-4 mb-8">
+                <div
+                    class="w-12 h-12 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/20">
+                    <i class="fas fa-list-check text-xl text-primary-light"></i>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-black">Quick Start Guide</h3>
+                    <p class="text-slate-400 text-sm">Complete these steps to unlock the full power of LancerFlow.</p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 hover:bg-white/10 transition-all group">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span
+                            class="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-xs font-bold {% if total_clients > 0 %}bg-emerald-500{% endif %}">
+                            {% if total_clients > 0 %}<i class="fas fa-check"></i>{% else %}1{% endif %}
+                        </span>
+                        <h4 class="font-bold text-slate-200">Connect a Client</h4>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-4 leading-relaxed">Add your first client to start tracking work
+                        and generating invoices.</p>
+                    <a href="{% url 'client_create' %}" class="text-xs font-bold text-primary-light hover:underline">Add
+                        Client <i
+                            class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></a>
+                </div>
+
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 hover:bg-white/10 transition-all group">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span
+                            class="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-xs font-bold {% if active_projects > 0 %}bg-emerald-500{% endif %}">
+                            {% if active_projects > 0 %}<i class="fas fa-check"></i>{% else %}2{% endif %}
+                        </span>
+                        <h4 class="font-bold text-slate-200">Create a Project</h4>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-4 leading-relaxed">Define your deliverables, set a budget, and
+                        organize your tasks.</p>
+                    <a href="{% url 'project_create' %}"
+                        class="text-xs font-bold text-primary-light hover:underline">New Project <i
+                            class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></a>
+                </div>
+
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 hover:bg-white/10 transition-all group">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span
+                            class="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-xs font-bold">3</span>
+                        <h4 class="font-bold text-slate-200">Track Your First Hour</h4>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-4 leading-relaxed">Use the live tracker to capture billable time
+                        with precision.</p>
+                    <a href="{% url 'timetracker' %}" class="text-xs font-bold text-primary-light hover:underline">Open
+                        Tracker <i
+                            class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
+        <!-- Revenue -->
+        <div class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl p-6 shadow-sm hover:shadow-xl hover:border-primary/30 transition-all border-b-4 border-b-emerald-500"
+            data-aos="fade-up" data-aos-delay="0">
+            <div class="flex items-center justify-between mb-4">
+                <div
+                    class="w-12 h-12 bg-emerald-50 dark:bg-emerald-500/10 rounded-2xl flex items-center justify-center">
+                    <i class="fas fa-indian-rupee-sign text-emerald-600 dark:text-emerald-400 text-xl"></i>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-500/20 px-2 py-1 rounded-lg tracking-widest uppercase">This
+                    Month</span>
+            </div>
+            <p class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Total Revenue
+            </p>
+            <p class="text-3xl font-black text-slate-800 dark:text-white">₹{{ month_revenue|floatformat:0 }}</p>
+        </div>
+
+        <!-- Projects -->
+        <div class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl p-6 shadow-sm hover:shadow-xl hover:border-primary/30 transition-all border-b-4 border-b-primary"
+            data-aos="fade-up" data-aos-delay="100">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-orange-50 dark:bg-orange-500/10 rounded-2xl flex items-center justify-center">
+                    <i class="fas fa-folder-open text-primary text-xl"></i>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-primary bg-orange-100 dark:bg-primary/20 px-2 py-1 rounded-lg tracking-widest uppercase">Active</span>
+            </div>
+            <p class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Active
+                Projects
+            </p>
+            <p class="text-3xl font-black text-slate-800 dark:text-white">{{ active_projects }}</p>
+        </div>
+
+        <!-- Hours -->
+        <div class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl p-6 shadow-sm hover:shadow-xl hover:border-primary/30 transition-all border-b-4 border-b-cyan-500"
+            data-aos="fade-up" data-aos-delay="200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-cyan-50 dark:bg-cyan-500/10 rounded-2xl flex items-center justify-center">
+                    <i class="fas fa-clock text-cyan-600 dark:text-cyan-400 text-xl"></i>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 bg-cyan-100 dark:bg-cyan-500/20 px-2 py-1 rounded-lg tracking-widest uppercase">This
+                    Week</span>
+            </div>
+            <p class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Hours Tracked
+            </p>
+            <p class="text-3xl font-black text-slate-800 dark:text-white">{{ week_hours }}h</p>
+        </div>
+
+        <!-- Success Rate -->
+        <div class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl p-6 shadow-sm hover:shadow-xl hover:border-primary/30 transition-all border-b-4 border-b-indigo-500"
+            data-aos="fade-up" data-aos-delay="300">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl flex items-center justify-center">
+                    <i class="fas fa-chart-line text-indigo-600 dark:text-indigo-400 text-xl"></i>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-100 dark:bg-indigo-500/20 px-2 py-1 rounded-lg tracking-widest uppercase">Efficiency</span>
+            </div>
+            <p class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Success Rate
+            </p>
+            {% if total_projects > 0 %}
+            {% if success_rate > 0 %}
+            <p class="text-3xl font-black text-slate-800 dark:text-white">{{ success_rate }}%</p>
+            {% else %}
+            <p class="text-3xl font-black text-amber-500">In Progress</p>
+            {% endif %}
+            <!-- Progress bar -->
+            <div class="mt-3 w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2">
+                <div class="h-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all"
+                    style="width: {% if success_rate %}{{ success_rate }}{% else %}0{% endif %}%"></div>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-2">
+                {{ completed_projects }} completed &nbsp;·&nbsp; {{ active_projects }} active
+            </p>
+            {% else %}
+            <p class="text-3xl font-black text-slate-400 dark:text-slate-500">—</p>
+            <p class="text-[10px] text-slate-400 mt-2">Create your first project to track efficiency</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Detailed Analytics Section -->
+    <div class="grid lg:grid-cols-3 gap-6 mb-10">
+
+        <!-- Weekly Productivity Chart -->
+        <div class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl p-8 shadow-sm"
+            data-aos="fade-up">
+            <h3 class="font-black text-slate-800 dark:text-white mb-2 text-lg">Weekly Focus</h3>
+            <p class="text-xs text-slate-400 mb-5">Hours tracked Mon → Sun this week</p>
+            {% if week_hours > 0 %}
+            <div class="h-[230px]">
+                <canvas id="productivityChart"></canvas>
+            </div>
+            {% else %}
+            <div class="h-[230px] flex flex-col items-center justify-center text-center">
+                <div
+                    class="w-16 h-16 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fas fa-stopwatch text-2xl text-indigo-400"></i>
+                </div>
+                <p class="text-slate-500 dark:text-slate-400 font-bold text-sm">No time tracked this week</p>
+                <a href="{% url 'timetracker' %}" class="mt-3 text-xs text-primary font-black hover:underline">Start
+                    tracking →</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Client Revenue Breakdown -->
+        <div class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl p-8 shadow-sm"
+            data-aos="fade-up" data-aos-delay="100">
+            <h3 class="font-black text-slate-800 dark:text-white mb-2 text-lg">Client Breakdown</h3>
+            <p class="text-xs text-slate-400 mb-5">Revenue earned per client (all-time)</p>
+            {% if client_rev_labels != '[]' %}
+            <div class="h-[230px]">
+                <canvas id="clientChart"></canvas>
+            </div>
+            {% else %}
+            <div class="h-[230px] flex flex-col items-center justify-center text-center">
+                <div
+                    class="w-16 h-16 bg-orange-50 dark:bg-orange-500/10 rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fas fa-users text-2xl text-orange-400"></i>
+                </div>
+                <p class="text-slate-500 dark:text-slate-400 font-bold text-sm">No paid invoices yet</p>
+                <p class="text-xs text-slate-400 mt-1">Mark an invoice as <strong>Paid</strong> to see client revenue
+                </p>
+                <a href="{% url 'invoice_list' %}" class="mt-3 text-xs text-primary font-black hover:underline">Go to
+                    Invoices →</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Unpaid Revenue Card -->
+        <div class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl p-8 shadow-sm flex flex-col justify-center border-l-8 border-l-amber-500"
+            data-aos="fade-up" data-aos-delay="200">
+            <p class="text-slate-500 dark:text-slate-400 text-xs font-black uppercase tracking-widest mb-2">Unpaid
+                Revenue</p>
+            <p class="text-5xl font-black text-slate-800 dark:text-white mb-4">₹{{ pending_amount|floatformat:0 }}</p>
+            {% if month_pending_count > 0 %}
+            <div class="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-sm">
+                <i class="fas fa-clock"></i>
+                <span>{{ month_pending_count }} invoice{{ month_pending_count|pluralize }} awaiting payment this
+                    month</span>
+            </div>
+            {% else %}
+            <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
+                <i class="fas fa-check-circle"></i>
+                <span>All invoices are paid this month 🎉</span>
+            </div>
+            {% endif %}
+            <a href="{% url 'invoice_list' %}"
+                class="mt-8 inline-flex items-center gap-2 text-sm font-black text-primary hover:underline">Manage
+                Invoices <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+
+    <!-- Bottom Section -->
+    <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Recent Projects -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl overflow-hidden shadow-sm"
+                data-aos="fade-up">
+                <div
+                    class="px-6 py-5 border-b border-slate-100 dark:border-dark-border flex items-center justify-between bg-slate-50/50 dark:bg-white/5">
+                    <h3 class="font-black text-slate-800 dark:text-white">Recent Projects</h3>
+                    <a href="{% url 'project_list' %}" class="text-xs font-bold text-primary hover:underline">View All
+                        Projects</a>
+                </div>
+                {% if recent_projects %}
+                <div class="divide-y divide-slate-100 dark:divide-dark-border">
+                    {% for project in recent_projects %}
+                    <div
+                        class="px-6 py-4 flex items-center gap-4 hover:bg-slate-50 dark:hover:bg-dark-hover transition-colors">
+                        <div
+                            class="w-12 h-12 bg-orange-100 dark:bg-primary/10 rounded-2xl flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-folder text-primary text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <a href="{% url 'project_detail' project.pk %}"
+                                class="text-sm font-black text-slate-800 dark:text-slate-200 hover:text-primary transition-colors truncate block">
+                                {{ project.title }}
+                            </a>
+                            <p class="text-xs font-medium text-slate-500">{{ project.client.name }}</p>
+                        </div>
+                        <div class="flex flex-col items-end gap-2">
+                            <span class="status-badge-{{ project.status }}">{{ project.get_status_display }}</span>
+                            <span class="text-sm font-black text-slate-800 dark:text-white">
+                                ₹{{ project.budget|floatformat:0 }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="px-6 py-12 text-center">
+                    <div
+                        class="w-16 h-16 bg-slate-100 dark:bg-dark-border rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-folder-open text-2xl text-slate-400"></i>
+                    </div>
+                    <p class="text-slate-500 font-bold mb-4">You don't have any active projects yet.</p>
+                    <a href="{% url 'project_create' %}"
+                        class="btn-grad px-6 py-2.5 rounded-xl text-xs font-black text-white">+ Create Project</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl overflow-hidden shadow-sm"
+                data-aos="fade-up" data-aos-delay="100">
+                <div
+                    class="px-6 py-5 border-b border-slate-100 dark:border-dark-border flex items-center justify-between bg-slate-50/50 dark:bg-white/5">
+                    <h3 class="font-black text-slate-800 dark:text-white">Recent Invoices</h3>
+                    <a href="{% url 'invoice_list' %}" class="text-xs font-bold text-primary hover:underline">View All
+                        Invoices</a>
+                </div>
+                {% if recent_invoices %}
+                <div class="divide-y divide-slate-100 dark:divide-dark-border">
+                    {% for invoice in recent_invoices %}
+                    <div
+                        class="px-6 py-4 flex items-center gap-4 hover:bg-slate-50 dark:hover:bg-dark-hover transition-colors">
+                        <div
+                            class="w-12 h-12 bg-amber-100 dark:bg-amber-500/10 rounded-2xl flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-file-invoice text-amber-600 text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <a href="{% url 'invoice_detail' invoice.pk %}"
+                                class="text-sm font-black text-slate-800 dark:text-slate-200 hover:text-primary block">#{{
+                                invoice.invoice_number }}</a>
+                            <p class="text-xs font-medium text-slate-500">{{ invoice.client.name }}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-base font-black text-slate-800 dark:text-white">&#8377;{{
+                                invoice.total|floatformat:2 }}</p>
+                            <span class="status-badge-{{ invoice.status }}">{{ invoice.get_status_display }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="px-6 py-12 text-center">
+                    <i class="fas fa-file-invoice text-4xl text-slate-200 mb-4 block"></i>
+                    <p class="text-slate-500 font-bold mb-4">No invoices issued yet.</p>
+                    <a href="{% url 'invoice_create' %}"
+                        class="btn-grad px-6 py-2.5 rounded-xl text-xs font-black text-white">+ Create Invoice</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column: AI Widget + Time -->
+        <div class="space-y-6">
+            <!-- AI Coach Quick Widget -->
+            <div class="bg-gradient-to-br from-primary to-orange-600 rounded-3xl p-8 text-white shadow-xl shadow-orange-500/20 relative overflow-hidden"
+                data-aos="fade-up">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 blur-3xl"></div>
+                <div class="absolute bottom-0 left-0 w-24 h-24 bg-black/10 rounded-full -ml-12 -mb-12 blur-2xl"></div>
+
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div
+                            class="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/30">
+                            <i class="fas fa-robot text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-black text-lg">AI Business Coach</h3>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span class="text-[10px] uppercase font-black opacity-80 tracking-widest">Active
+                                    Assistant</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-sm leading-relaxed mb-8 opacity-90 font-medium italic">
+                        "Hi {{ user.username }}! Need advice on pricing your next project or handling a tough client
+                        negotiation? I'm here to help you scale."
+                    </p>
+
+                    <a href="{% url 'ai_chat' %}"
+                        class="block w-full text-center py-3.5 bg-white text-primary rounded-2xl text-sm font-black hover:bg-orange-50 transition-all shadow-lg">
+                        Ask a Question
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recent Time Entries -->
+            <div class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl overflow-hidden shadow-sm"
+                data-aos="fade-up">
+                <div
+                    class="px-6 py-5 border-b border-slate-100 dark:border-dark-border flex items-center justify-between bg-slate-50/50 dark:bg-white/5">
+                    <h3 class="font-black text-slate-800 dark:text-white">Time Records</h3>
+                    <a href="{% url 'timetracker' %}" class="text-xs font-bold text-primary hover:underline">Tracker</a>
+                </div>
+                {% if recent_time_entries %}
+                <div class="divide-y divide-slate-100 dark:divide-dark-border">
+                    {% for entry in recent_time_entries %}
+                    <div class="px-6 py-4 flex items-center gap-4">
+                        <div
+                            class="w-2 h-2 rounded-full flex-shrink-0 shadow-[0_0_8px_rgba(255,92,0,0.5)] {% if entry.is_running %}bg-emerald-500 animate-pulse{% else %}bg-primary{% endif %}">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-black text-slate-800 dark:text-slate-200 truncate">{{
+                                entry.project.title }}</p>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{{
+                                entry.date|date:"M d" }}</p>
+                        </div>
+                        <div class="text-right">
+                            {% if entry.is_running %}
+                            <span class="text-xs text-emerald-600 dark:text-emerald-400 font-black">Online</span>
+                            {% else %}
+                            <span class="text-sm font-black text-slate-600 dark:text-slate-300">{{
+                                entry.duration_display }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="p-8 text-center">
+                    <i class="fas fa-clock text-4xl text-slate-100 dark:text-slate-800 mb-4 block"></i>
+                    <p class="text-xs font-bold text-slate-400">No time recorded.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endblock %}
+
+    {% block extra_js %}
+    <script>
+        const revenueLabels = {{ revenue_labels| safe }};
+        const revenueData = {{ revenue_data| safe }};
+        const statusData = {{ project_status| safe }};
+        const weeklyTimeLabels = {{ weekly_time_labels| safe }};
+        const weeklyTimeData = {{ weekly_time_data| safe }};
+        const clientRevLabels = {{ client_rev_labels| safe }};
+        const clientRevData = {{ client_rev_data| safe }};
+        const isDark = document.documentElement.classList.contains('dark') || localStorage.getItem('darkMode') === 'true';
+
+        const gridColor = isDark ? 'rgba(51, 65, 85, 0.4)' : 'rgba(226, 232, 240, 0.8)';
+        const textColor = isDark ? '#94A3B8' : '#64748B';
+
+        // Revenue Chart
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        const gradient = revenueCtx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(255, 92, 0, 0.3)');
+        gradient.addColorStop(1, 'rgba(255, 92, 0, 0.0)');
+
+        new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: revenueLabels,
+                datasets: [{
+                    label: 'Earnings',
+                    data: revenueData,
+                    borderColor: '#FF5C00',
+                    backgroundColor: gradient,
+                    borderWidth: 4,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#FF5C00',
+                    pointBorderWidth: 4,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: isDark ? '#1E293B' : '#fff',
+                        titleColor: isDark ? '#fff' : '#1E293B',
+                        bodyColor: isDark ? '#94A3B8' : '#64748B',
+                        borderColor: '#FF5C00',
+                        borderWidth: 1,
+                        padding: 12,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: textColor, font: { family: 'Inter', weight: '600', size: 10 } } },
+                    y: { grid: { color: gridColor }, border: { dash: [4, 4] }, ticks: { color: textColor, font: { family: 'Inter', weight: '600', size: 10 }, callback: v => '₹' + v } }
+                }
+            }
+        });
+
+        // Status Doughnut Chart
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Active', 'Completed', 'Paused', 'Cancelled'],
+                datasets: [{
+                    data: [statusData.active, statusData.completed, statusData.paused, statusData.cancelled],
+                    backgroundColor: ['#FF5C00', '#10B981', '#F59E0B', '#EF4444'],
+                    hoverBackgroundColor: ['#FF853D', '#34D399', '#FBBF24', '#F87171'],
+                    borderColor: isDark ? '#1E293B' : '#fff',
+                    borderWidth: 8,
+                    hoverOffset: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '82%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: isDark ? '#1E293B' : '#fff',
+                        titleColor: isDark ? '#fff' : '#1E293B',
+                        bodyColor: isDark ? '#94A3B8' : '#64748B',
+                        borderColor: '#FF5C00',
+                        borderWidth: 1
+                    }
+                }
+            }
+        });
+
+        // Productivity Bar Chart (only if canvas exists)
+        const prodCanvas = document.getElementById('productivityChart');
+        if (prodCanvas) {
+            const prodCtx = prodCanvas.getContext('2d');
+            new Chart(prodCtx, {
+                type: 'bar',
+                data: {
+                    labels: weeklyTimeLabels,
+                    datasets: [{
+                        label: 'Hours',
+                        data: weeklyTimeData,
+                        backgroundColor: ['#6366F1', '#6366F1', '#6366F1', '#6366F1', '#6366F1', '#818CF8', '#818CF8'],
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: textColor, font: { weight: '600', size: 10 } } },
+                        y: { grid: { color: gridColor }, ticks: { color: textColor, callback: v => v + 'h', font: { weight: '600', size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        // Client Revenue Doughnut Chart (only if canvas exists and data is non-empty)
+        const clientCanvas = document.getElementById('clientChart');
+        if (clientCanvas && clientRevLabels.length > 0) {
+            const clientCtx = clientCanvas.getContext('2d');
+            new Chart(clientCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: clientRevLabels,
+                    datasets: [{
+                        data: clientRevData,
+                        backgroundColor: [
+                            'rgba(255, 92, 0, 0.85)',
+                            'rgba(99, 102, 241, 0.85)',
+                            'rgba(16, 185, 129, 0.85)',
+                            'rgba(245, 158, 11, 0.85)',
+                            'rgba(239, 68, 68, 0.85)',
+                            'rgba(139, 92, 246, 0.85)',
+                        ],
+                        borderColor: isDark ? '#0F172A' : '#fff',
+                        borderWidth: 4,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: textColor,
+                                font: { size: 10, weight: '600' },
+                                padding: 12,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ' ₹' + ctx.parsed.toLocaleString('en-IN')
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+    {% endblock %}

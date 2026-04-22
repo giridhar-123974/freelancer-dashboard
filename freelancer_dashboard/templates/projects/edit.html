@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="flex items-center gap-2 text-slate-500 text-sm mb-6">
+        <a href="{% url 'project_list' %}" class="hover:text-white transition-colors">Projects</a>
+        <i class="fas fa-chevron-right text-xs"></i>
+        <a href="{% url 'project_detail' project.pk %}" class="hover:text-white transition-colors">{{ project.title }}</a>
+        <i class="fas fa-chevron-right text-xs"></i>
+        <span class="text-slate-300">Edit</span>
+    </div>
+
+    <div class="bg-dark-card border border-dark-border rounded-2xl p-8">
+        <h2 class="text-2xl font-black text-white mb-1">Edit Project</h2>
+        <p class="text-slate-400 text-sm mb-8">Update the project details below</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="mb-5 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-sm">
+                {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="space-y-6">
+                <!-- Title -->
+                <div>
+                    <label class="label-sm">Project Title *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                    <p class="text-xs text-red-400 mt-1">{{ form.title.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Client -->
+                <div>
+                    <label class="label-sm">Client *</label>
+                    {{ form.client }}
+                    {% if form.client.errors %}
+                    <p class="text-xs text-red-400 mt-1">{{ form.client.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="label-sm">Description</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                    <p class="text-xs text-red-400 mt-1">{{ form.description.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Budget & Deadline -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="label-sm">Budget (₹)</label>
+                        {{ form.budget }}
+                        {% if form.budget.errors %}
+                        <p class="text-xs text-red-400 mt-1">{{ form.budget.errors.0 }}</p>
+                        {% endif %}
+                        <p class="text-[10px] text-slate-500 mt-1 uppercase font-bold">Total project budget</p>
+                    </div>
+                    <div>
+                        <label class="label-sm">Deadline</label>
+                        {{ form.deadline }}
+                        {% if form.deadline.errors %}
+                        <p class="text-xs text-red-400 mt-1">{{ form.deadline.errors.0 }}</p>
+                        {% endif %}
+                        <p class="text-[10px] text-slate-500 mt-1 uppercase font-bold">Select from calendar</p>
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div>
+                    <label class="label-sm">Status</label>
+                    {{ form.status }}
+                    {% if form.status.errors %}
+                    <p class="text-xs text-red-400 mt-1">{{ form.status.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex items-center gap-3 pt-4 border-t border-dark-border mt-4">
+                    <button type="submit" class="btn-grad px-8 py-3 rounded-xl text-white font-bold">
+                        <i class="fas fa-save mr-2"></i>Update Project
+                    </button>
+                    <a href="{% url 'project_detail' project.pk %}"
+                        class="px-6 py-3 border border-dark-border rounded-xl text-slate-400 hover:text-white transition-all text-sm font-medium">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .input-field {
+        width: 100%;
+        background: #0F172A;
+        border: 1px solid #334155;
+        border-radius: .75rem;
+        padding: .625rem 1rem;
+        color: #F1F5F9;
+        font-size: .875rem;
+        outline: none;
+        transition: border-color .2s;
+    }
+
+    .input-field:focus {
+        border-color: #6366F1;
+    }
+
+    .label-sm {
+        display: block;
+        font-size: .875rem;
+        font-weight: 500;
+        color: #CBD5E1;
+        margin-bottom: .5rem;
+    }
+</style>
+{% endblock %}

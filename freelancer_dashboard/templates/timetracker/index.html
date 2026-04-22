@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% block title %}Time Tracker{% endblock %}
+{% block page_title %}Productivity Tracker{% endblock %}
+
+{% block content %}
+<div x-data="timerApp()" x-init="init()" class="space-y-8 max-w-6xl mx-auto">
+
+    <!-- Header -->
+    <div class="mb-4">
+        <h2 class="text-3xl font-black text-slate-800 dark:text-white">Time Tracker</h2>
+        <p class="text-slate-500 dark:text-slate-400 mt-1">Track your productivity and manage billable hours.</p>
+    </div>
+
+    <!-- Timer Widget -->
+    <div
+        class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-[2rem] overflow-hidden shadow-xl shadow-slate-200/50 dark:shadow-none transition-all">
+        <div class="p-8 lg:p-12">
+            {% if running_entry %}
+            <!-- Timer Running -->
+            <div class="text-center mb-10">
+                <div
+                    class="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-black tracking-widest px-4 py-2 rounded-full mb-6 uppercase">
+                    <span
+                        class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.8)]"></span>
+                    Session in Progress
+                </div>
+                <div class="text-7xl md:text-8xl font-black text-slate-800 dark:text-white tracking-tighter mb-4 font-mono leading-none drop-shadow-sm"
+                    x-text="formatTime(elapsed)">
+                    00:00:00</div>
+                <div class="flex items-center justify-center gap-2 text-slate-500 dark:text-slate-400 font-bold">
+                    <span class="w-2 h-2 rounded-full bg-primary mb-0.5"></span>
+                    <span>{{ running_entry.project.title }}{% if running_entry.description %} · {{ running_entry.description }}{% endif %}</span>
+                </div>
+            </div>
+            <form method="post" action="{% url 'timer_stop' running_entry.pk %}" class="max-w-md mx-auto">
+                {% csrf_token %}
+                <button type="submit"
+                    class="w-full py-5 rounded-2xl font-black text-white text-xl transition-all shadow-xl shadow-red-500/20 hover:shadow-red-500/40 hover:-translate-y-1 active:translate-y-0"
+                    style="background:linear-gradient(135deg,#EF4444,#DC2626);">
+                    <i class="fas fa-stop-circle mr-3"></i> Stop Session
+                </button>
+            </form>
+            {% else %}
+            <!-- Start Timer Form -->
+            <div class="text-center mb-10">
+                <div
+                    class="text-7xl md:text-8xl font-black text-slate-200 dark:text-slate-800 tracking-tighter mb-4 font-mono leading-none">
+                    00:00:00</div>
+                {% if projects.count > 0 %}
+                <p class="text-slate-500 dark:text-slate-400 font-bold">Ready to start? Select your project below.</p>
+                {% else %}
+                <div
+                    class="max-w-md mx-auto p-6 bg-orange-50 dark:bg-primary/10 rounded-2xl border border-orange-100 dark:border-primary/20">
+                    <p class="text-primary font-bold mb-3">No projects found</p>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm mb-4">You need to create a project before you
+                        can track time.</p>
+                    <a href="{% url 'project_create' %}"
+                        class="inline-flex items-center gap-2 bg-primary text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-orange-500/30 hover:-translate-y-0.5 transition-all">
+                        <i class="fas fa-plus"></i> Create Your First Project
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if projects.count > 0 %}
+            <form method="post" action="{% url 'timer_start' %}" class="space-y-8 max-w-4xl mx-auto">
+                {% csrf_token %}
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="lbl">Select Project <span class="text-primary">*</span></label>
+                        {{ form.project }}
+                    </div>
+                    <div>
+                        <label class="lbl">Select Task (Optional)</label>
+                        {{ form.task }}
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <label class="lbl mb-0">What are you focused on?</label>
+                        <i class="fas fa-question-circle text-slate-500 text-xs cursor-help hover:text-orange-500 transition-colors" 
+                           title="This is your Activity Log. Describe what you're doing (e.g. 'Drafting proposal') so you can show proof of work on your final invoice."></i>
+                    </div>
+                    {{ form.description }}
+                </div>
+                <button type="submit"
+                    class="w-full py-5 rounded-2xl font-black text-white text-xl transition-all shadow-xl shadow-orange-500/30 hover:shadow-orange-500/50 hover:-translate-y-1 active:translate-y-0 btn-grad">
+                    <i class="fas fa-play-circle mr-3"></i> Start Session
+                </button>
+            </form>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div
+            class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl p-6 shadow-sm">
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Today</p>
+            <p class="text-3xl font-black text-slate-800 dark:text-white">{{ total_today_hours }}h</p>
+        </div>
+        <div
+            class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl p-6 shadow-sm border-b-4 border-b-primary">
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">This Week</p>
+            <p class="text-3xl font-black text-primary">{{ total_week_hours }}h</p>
+        </div>
+        <div
+            class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl p-6 shadow-sm col-span-2">
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Tracked Content</p>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="text-2xl font-black text-slate-800 dark:text-white">{{ projects.count }}</span>
+                <span class="text-sm font-bold text-slate-400">Active Projects</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts + Today's Entries -->
+    <div class="grid lg:grid-cols-3 gap-8">
+        <!-- Weekly Chart -->
+        <div
+            class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl p-8 shadow-sm">
+            <h3 class="font-black text-slate-800 dark:text-white mb-6 text-lg">Hours Allocation</h3>
+            {% if projects_data %}
+            <div class="h-[250px]">
+                <canvas id="weeklyChart"></canvas>
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center justify-center h-[250px] text-center">
+                <div
+                    class="w-16 h-16 bg-slate-50 dark:bg-dark-border/40 rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fas fa-chart-pie text-2xl text-slate-300"></i>
+                </div>
+                <p class="text-slate-400 font-bold text-sm">No allocation data yet</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Today's Entries -->
+        <div
+            class="lg:col-span-2 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl overflow-hidden shadow-sm">
+            <div
+                class="px-8 py-5 border-b border-slate-100 dark:border-dark-border flex items-center justify-between bg-slate-50/50 dark:bg-white/5">
+                <h3 class="font-black text-slate-800 dark:text-white">Recent Sessions</h3>
+                <span
+                    class="text-[10px] font-black bg-primary/10 text-primary px-3 py-1 rounded-full uppercase tracking-widest">Today</span>
+            </div>
+
+            {% if today_entries %}
+            <div class="divide-y divide-slate-100 dark:divide-dark-border">
+                {% for entry in today_entries %}
+                <div
+                    class="px-8 py-5 flex items-center gap-4 hover:bg-slate-50 dark:hover:bg-dark-hover transition-colors">
+                    <div
+                        class="w-12 h-12 rounded-2xl {% if entry.is_running %}bg-emerald-100 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400{% else %}bg-orange-50 dark:bg-primary/10 text-primary{% endif %} flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-clock text-lg"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-black text-slate-800 dark:text-slate-200 truncate">
+                            {{ entry.project.title }}
+                        </p>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-tighter mt-0.5">
+                            {{ entry.description|default:"No task details" }} · {{ entry.start_time|date:"H:i" }}
+                        </p>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                        {% if entry.is_running %}
+                        <p class="text-xs font-black text-emerald-500 uppercase tracking-widest mb-1.5 anim-pulse">
+                            Timing</p>
+                        {% else %}
+                        <p class="text-lg font-black text-slate-800 dark:text-white mb-1">{{ entry.duration_display }}
+                        </p>
+                        {% endif %}
+                        <form method="post" action="{% url 'entry_delete' entry.pk %}" class="inline"
+                            onsubmit="return confirm('Delete this session record?')">
+                            {% csrf_token %}
+                            <button type="submit" class="text-slate-400 hover:text-red-500 transition-colors">
+                                <i class="fas fa-trash-alt text-xs"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="px-8 py-20 text-center">
+                <div
+                    class="w-20 h-20 bg-slate-50 dark:bg-dark-border/40 rounded-[2rem] flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-coffee text-3xl text-slate-300"></i>
+                </div>
+                <p class="text-slate-500 font-bold mb-2">No records found for today</p>
+                <p class="text-slate-400 text-xs uppercase tracking-widest font-black">Ready to log some hours?</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Task loader
+    document.addEventListener('DOMContentLoaded', function () {
+        const projectSelect = document.getElementById('timer-project');
+        const taskSelect = document.getElementById('timer-task');
+        if (projectSelect && taskSelect) {
+            projectSelect.addEventListener('change', function () {
+                const projectId = this.value;
+                if (!projectId) { taskSelect.innerHTML = '<option value="">Select task</option>'; return; }
+                fetch(`/timetracker/tasks/?project_id=${projectId}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        taskSelect.innerHTML = '<option value="">No specific task</option>';
+                        data.tasks.forEach(t => {
+                            taskSelect.innerHTML += `<option value="${t.id}">${t.title}</option>`;
+                        });
+                    });
+            });
+        }
+    });
+
+    // Alpine.js timer
+    function timerApp() {
+        const isRunning = {% if running_entry %} true{% else %} false{% endif %};
+    return {
+        elapsed: 0,
+        interval: null,
+        running: isRunning,
+            {% if running_entry %}
+    startTime: new Date('{{ running_entry.start_time|date:"c" }}'),
+        {% endif %}
+    init() {
+        if (this.running) {
+            this.elapsed = Math.floor((new Date() - this.startTime) / 1000);
+            this.interval = setInterval(() => { this.elapsed++; }, 1000);
+        }
+    },
+    formatTime(s) {
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        return [h, m, sec].map(v => String(v).padStart(2, '0')).join(':');
+    }
+        };
+    }
+
+    // Weekly chart
+    const isDark = document.documentElement.classList.contains('dark') || localStorage.getItem('darkMode') === 'true';
+    {% if projects_data %}
+    const projectsData = {{ projects_data| safe }};
+    const labels = Object.keys(projectsData);
+    const data = Object.values(projectsData).map(m => Math.round(m / 60 * 100) / 100);
+    const colors = ['#FF5C00', '#F59E0B', '#0ea5e9', '#10b981', '#ef4444', '#8b5cf6'];
+
+    const ctx = document.getElementById('weeklyChart');
+    if (ctx) {
+        new Chart(ctx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Hours',
+                    data,
+                    backgroundColor: labels.map((_, i) => colors[i % colors.length] + (isDark ? '80' : 'A0')),
+                    borderColor: labels.map((_, i) => colors[i % colors.length]),
+                    borderWidth: 2,
+                    borderRadius: 12,
+                    barThickness: 32,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: isDark ? '#1E293B' : '#fff',
+                        titleColor: isDark ? '#fff' : '#1E293B',
+                        bodyColor: isDark ? '#94A3B8' : '#64748B',
+                        borderColor: '#FF5C00',
+                        borderWidth: 1,
+                        padding: 12,
+                        callbacks: { label: c => c.parsed.y + ' hours' }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: isDark ? '#94A3B8' : '#64748B', font: { family: 'Inter', weight: '700', size: 10 } } },
+                    y: { grid: { color: isDark ? 'rgba(51, 65, 85, 0.4)' : 'rgba(226, 232, 240, 0.8)' }, border: { dash: [4, 4] }, ticks: { color: isDark ? '#94A3B8' : '#64748B', font: { family: 'Inter', weight: '700', size: 10 }, callback: v => v + 'h' } }
+                }
+            }
+        });
+    }
+    {% endif %}
+</script>
+{% endblock %}

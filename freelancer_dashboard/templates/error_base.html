@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} | LancerFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0F172A; color: #F1F5F9; }
+        .grad-text {
+            background: linear-gradient(135deg, #FF5C00, #F59E0B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body class="h-screen flex items-center justify-center p-6 antialiased">
+    <div class="max-w-md w-full text-center">
+        <div class="mb-8 flex justify-center">
+            <div class="w-16 h-16 bg-gradient-to-br from-orange-500 to-amber-400 rounded-2xl flex items-center justify-center shadow-2xl shadow-orange-500/20">
+                <i class="fas fa-bolt text-white text-2xl"></i>
+            </div>
+        </div>
+        
+        <h1 class="text-9xl font-black mb-4 grad-text">{% block error_code %}{% endblock %}</h1>
+        <h2 class="text-2xl font-bold mb-4">{% block error_title %}{% endblock %}</h2>
+        <p class="text-slate-400 mb-10 text-lg">{% block error_message %}{% endblock %}</p>
+        
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="/" class="px-8 py-3 bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-bold rounded-xl transition-all transform hover:-translate-y-1 shadow-lg shadow-orange-600/20">
+                Back to Home
+            </a>
+            <a href="javascript:history.back()" class="px-8 py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all border border-slate-700">
+                Go Back
+            </a>
+        </div>
+        
+        <div class="mt-12 text-slate-500 text-sm">
+            &copy; {% now "Y" %} LancerFlow AI OS. All rights reserved.
+        </div>
+    </div>
+</body>
+</html>

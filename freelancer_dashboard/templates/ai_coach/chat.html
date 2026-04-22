@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+{% block title %}AI Business Coach{% endblock %}
+{% block page_title %}AI Business Coach{% endblock %}
+
+{% block extra_js_head %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .markdown-content h1 {
+        font-size: 1.25rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        color: inherit;
+    }
+
+    .markdown-content h2 {
+        font-size: 1.1rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        color: inherit;
+    }
+
+    .markdown-content p {
+        margin-bottom: 0.75rem;
+    }
+
+    .markdown-content ul {
+        list-style-type: disc;
+        margin-left: 1.25rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .markdown-content li {
+        margin-bottom: 0.25rem;
+    }
+
+    .markdown-content strong {
+        font-weight: 800;
+        color: #FF5C00;
+    }
+
+    .dark .markdown-content strong {
+        color: #FF853D;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="h-[calc(100vh-10rem)] flex gap-6" x-data="chatApp()">
+
+    <!-- Sidebar: Conversations -->
+    <aside
+        class="w-80 flex-shrink-0 flex flex-col bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-3xl overflow-hidden shadow-sm">
+        <div class="px-5 py-5 border-b border-slate-100 dark:border-dark-border">
+            <a href="{% url 'ai_chat' %}"
+                class="btn-grad w-full py-3 rounded-2xl text-sm font-black text-white flex items-center justify-center gap-2 shadow-lg">
+                <i class="fas fa-plus"></i> New Session
+            </a>
+        </div>
+
+        <div class="flex-1 overflow-y-auto py-3 space-y-1.5 px-3 custom-scrollbar">
+            {% if conversations %}
+            {% for conv in conversations %}
+            <a href="{% url 'ai_chat' %}?conv={{ conv.pk }}"
+                class="flex items-start gap-4 px-4 py-4 rounded-2xl transition-all border border-transparent hover:bg-slate-50 dark:hover:bg-dark-hover group {% if conv.pk|stringformat:'s' == current_conversation.pk|stringformat:'s' %}bg-orange-50 dark:bg-primary/10 border-orange-100 dark:border-primary/20{% endif %}">
+                <div
+                    class="w-8 h-8 bg-orange-100 dark:bg-primary/20 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <i class="fas fa-robot text-primary text-xs"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200 truncate group-hover:text-primary">{{ conv.title|default:"Empty Chat"|truncatechars:20 }}</p>
+                    <p class="text-[10px] font-bold text-slate-400 mt-1 uppercase">{{ conv.updated_at|timesince }} ago
+                    </p>
+                </div>
+            </a>
+            {% endfor %}
+            {% else %}
+            <div class="text-center py-12 px-6">
+                <p class="text-slate-400 text-xs font-bold uppercase tracking-widest">No sessions yet</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="p-4 bg-slate-50 dark:bg-dark-border/20 border-t border-slate-100 dark:border-dark-border">
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 ml-1">Strategy Boosters</p>
+            <div class="grid grid-cols-1 gap-2">
+                <button @click="setPrompt('How should I price my freelance services?')"
+                    class="w-full text-left text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-primary px-4 py-2.5 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-xl transition-all hover:shadow-md">💰
+                    Pricing Strategy</button>
+                <button @click="setPrompt('How do I write a winning project proposal?')"
+                    class="w-full text-left text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-primary px-4 py-2.5 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-xl transition-all hover:shadow-md">✍️
+                    Winning Proposals</button>
+                <button @click="setPrompt('What are common tax deductions for freelancers?')"
+                    class="w-full text-left text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-primary px-4 py-2.5 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-xl transition-all hover:shadow-md">🏦
+                    Tax & Finance Tips</button>
+                <button @click="setPrompt('What should I include in my freelance contract?')"
+                    class="w-full text-left text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-primary px-4 py-2.5 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-xl transition-all hover:shadow-md">📜
+                    Contract Essentials</button>
+                <button @click="setPrompt('How do I build a strong professional network?')"
+                    class="w-full text-left text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-primary px-4 py-2.5 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-xl transition-all hover:shadow-md">🤝
+                    Networking Growth</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Chat Area -->
+    <main
+        class="flex-1 flex flex-col bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-[2.5rem] overflow-hidden shadow-xl">
+
+        <!-- Header -->
+        <header class="px-8 py-5 border-b border-slate-100 dark:border-dark-border flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div
+                    class="w-12 h-12 bg-gradient-to-br from-primary to-orange-400 rounded-2xl flex items-center justify-center shadow-lg">
+                    <i class="fas fa-robot text-white text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="font-black text-slate-800 dark:text-white leading-tight">AI Business Coach</h3>
+                    <div class="flex items-center gap-1.5"><span
+                            class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span><span
+                            class="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase">Consultant
+                            Active</span></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Messages Container -->
+        <div class="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar" id="messages-container">
+            {% if not messages_list %}
+            <div class="flex items-start gap-4">
+                <div
+                    class="w-10 h-10 bg-orange-100 dark:bg-primary/20 rounded-2xl flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-robot text-primary text-sm"></i>
+                </div>
+                <div
+                    class="max-w-2xl bg-slate-50 dark:bg-dark-border/40 rounded-[2rem] rounded-tl-none px-6 py-5 border border-slate-100 dark:border-transparent">
+                    <p class="text-base font-medium text-slate-700 dark:text-slate-300">👋 Hi! I'm your Business Coach.
+                        Ask me anything about pricing, clients, or proposals!</p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% for message in messages_list %}
+            {% if message.role == 'user' %}
+            <div class="flex items-start gap-4 flex-row-reverse">
+                <div
+                    class="w-10 h-10 bg-primary rounded-2xl flex items-center justify-center text-white font-black text-sm">
+                    U</div>
+                <div
+                    class="max-w-xl bg-primary text-white rounded-[2rem] rounded-tr-none px-6 py-4 shadow-lg shadow-orange-500/10">
+                    <p class="text-sm font-bold whitespace-pre-wrap">{{ message.content }}</p>
+                </div>
+            </div>
+            {% else %}
+            <div class="flex items-start gap-4">
+                <div class="w-10 h-10 bg-orange-100 dark:bg-primary/20 rounded-2xl flex items-center justify-center"><i
+                        class="fas fa-robot text-primary text-sm"></i></div>
+                <div
+                    class="max-w-2xl bg-slate-50 dark:bg-dark-border/40 rounded-[2rem] rounded-tl-none px-6 py-5 border border-slate-100 dark:border-transparent">
+                    <div class="text-base font-medium text-slate-700 dark:text-slate-300 markdown-content">{{ message.content }}</div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            <div id="typing-indicator" class="hidden flex items-start gap-4">
+                <div class="w-10 h-10 bg-orange-100 dark:bg-primary/20 rounded-2xl flex items-center justify-center"><i
+                        class="fas fa-robot text-primary text-sm"></i></div>
+                <div
+                    class="bg-slate-50 dark:bg-dark-border/40 rounded-[2rem] rounded-tl-none px-6 py-4 border border-slate-100">
+                    <div class="flex gap-1 animate-pulse"><span class="w-2 h-2 bg-primary rounded-full"></span><span
+                            class="w-2 h-2 bg-primary rounded-full"></span><span
+                            class="w-2 h-2 bg-primary rounded-full"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <footer class="px-8 py-6 border-t border-slate-100 dark:border-dark-border">
+            <form id="chat-form" class="flex gap-4 items-end max-w-5xl mx-auto" @submit.prevent="submitMessage()">
+                {% csrf_token %}
+                <div class="flex-1 relative">
+                    <textarea x-model="message" x-ref="messageInput"
+                        @keydown.enter.prevent="if(!event.shiftKey) submitMessage()"
+                        class="w-full bg-white dark:bg-dark-bg border-2 border-slate-100 dark:border-dark-border rounded-3xl px-6 py-4 text-sm font-bold text-slate-800 dark:text-white outline-none focus:border-primary transition-colors"
+                        placeholder="Type your message..." rows="1" style="min-height:56px;"></textarea>
+                </div>
+                <button type="submit" :disabled="!message.trim() || loading"
+                    class="w-14 h-14 rounded-2xl flex items-center justify-center btn-grad text-white">
+                    <i class="fas fa-paper-plane" x-show="!loading"></i>
+                    <i class="fas fa-circle-notch fa-spin" x-show="loading"></i>
+                </button>
+            </form>
+        </footer>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function chatApp() {
+        return {
+            message: '',
+            loading: false,
+            setPrompt(text) {
+                this.message = text;
+                this.$nextTick(() => {
+                    const el = this.$refs.messageInput;
+                    if (el) { el.focus(); el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+                });
+            },
+            scrollBottom() {
+                const c = document.getElementById('messages-container');
+                if (c) setTimeout(() => c.scrollTop = c.scrollHeight, 100);
+            },
+            getCsrfToken() {
+                return document.querySelector('[name=csrfmiddlewaretoken]').value;
+            },
+            renderMarkdown(text) {
+                if (typeof marked !== 'undefined') {
+                    return marked.parse(text);
+                }
+                // Fallback for basic markdown if marked.js fails to load
+                return text
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/\n/g, '<br>');
+            },
+            appendMessage(role, content) {
+                const container = document.getElementById('messages-container');
+                const isUser = role === 'user';
+                const div = document.createElement('div');
+                div.className = isUser ? "flex items-start gap-4 flex-row-reverse" : "flex items-start gap-4";
+
+                const avatar = isUser ?
+                    `<div class="w-10 h-10 bg-primary rounded-2xl flex items-center justify-center text-white font-black text-sm">U</div>` :
+                    `<div class="w-10 h-10 bg-orange-100 dark:bg-primary/20 rounded-2xl flex items-center justify-center"><i class="fas fa-robot text-primary text-sm"></i></div>`;
+
+                const bubbleClass = isUser ? "bg-primary text-white" : "bg-slate-50 dark:bg-dark-border/40 border border-slate-100";
+                const textClass = isUser ? "text-sm font-bold" : "text-base font-medium text-slate-700 dark:text-slate-300";
+
+                const displayContent = isUser ? content : this.renderMarkdown(content);
+
+                div.innerHTML = `
+                    ${avatar}
+                    <div class="max-w-xl ${bubbleClass} rounded-[2rem] rounded-tl-none px-6 py-4 shadow-lg">
+                        <div class="${textClass}">${displayContent}</div>
+                    </div>`;
+
+                container.insertBefore(div, document.getElementById('typing-indicator'));
+                this.scrollBottom();
+            },
+            async submitMessage() {
+                const txt = this.message.trim();
+                if (!txt || this.loading) return;
+
+                this.appendMessage('user', txt);
+                this.message = '';
+                this.loading = true;
+
+                const indicator = document.getElementById('typing-indicator');
+                if (indicator) indicator.classList.remove('hidden');
+                this.scrollBottom();
+
+                try {
+                    const res = await fetch('{% url "ai_send" %}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': this.getCsrfToken()
+                        },
+                        body: JSON.stringify({
+                            message: txt,
+                            conversation_id: new URLSearchParams(window.location.search).get('conv')
+                        })
+                    });
+
+                    if (indicator) indicator.classList.add('hidden');
+
+                    if (!res.ok) {
+                        const errorData = await res.json();
+                        throw new Error(errorData.error || 'Server error');
+                    }
+
+                    const data = await res.json();
+                    if (data.success) {
+                        this.appendMessage('ai', data.response);
+                        if (data.conversation_id && !window.location.search.includes('conv')) {
+                            window.history.replaceState({}, '', `?conv=${data.conversation_id}`);
+                        }
+                    } else {
+                        this.appendMessage('ai', 'Error: ' + data.error);
+                    }
+                } catch (e) {
+                    if (indicator) indicator.classList.add('hidden');
+                    this.appendMessage('ai', 'Error: ' + e.message);
+                }
+                this.loading = false;
+            },
+            init() {
+                this.scrollBottom();
+                // Initial markdown rendering for existing messages
+                document.querySelectorAll('.markdown-content').forEach(el => {
+                    el.innerHTML = this.renderMarkdown(el.textContent);
+                });
+            }
+        }
+    }
+</script>
+{% endblock %}

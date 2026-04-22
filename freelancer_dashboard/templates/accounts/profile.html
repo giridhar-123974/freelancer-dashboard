@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Profile{% endblock %}
+{% block page_title %}Profile Settings{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h2 class="text-2xl font-bold text-white">Profile Settings</h2>
+            <p class="text-slate-400 text-sm mt-1">Update your personal and billing information</p>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="grid lg:grid-cols-3 gap-6">
+
+            <!-- Avatar Card -->
+            <div class="lg:col-span-1">
+                <div class="bg-dark-card border border-dark-border rounded-2xl p-6 text-center">
+                    <div class="relative inline-block mb-4">
+                        {% if profile.avatar %}
+                        <img src="{{ profile.avatar.url }}"
+                            class="w-24 h-24 rounded-full object-cover ring-4 ring-primary/30" alt="Avatar" />
+                        {% else %}
+                        <div
+                            class="w-24 h-24 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-3xl font-bold ring-4 ring-primary/30">
+                            {{ user.first_name|first|upper|default:user.username|first|upper }}
+                        </div>
+                        {% endif %}
+                        <label for="avatar-input"
+                            class="absolute bottom-0 right-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center cursor-pointer hover:bg-primary-dark transition-colors">
+                            <i class="fas fa-camera text-white text-xs"></i>
+                        </label>
+                        {{ form.avatar }}
+                    </div>
+                    <h3 class="font-bold text-white text-lg">{{ user.get_full_name|default:user.username }}</h3>
+                    <p class="text-slate-500 text-sm">{{ user.email }}</p>
+                    <div class="mt-4 pt-4 border-t border-dark-border">
+                        <p class="text-xs text-slate-500 mb-1">Member Since</p>
+                        <p class="text-sm text-slate-300 font-medium">{{ user.date_joined|date:"M Y" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Fields -->
+            <div class="lg:col-span-2 space-y-5">
+                <div class="bg-dark-card border border-dark-border rounded-2xl p-6">
+                    <h3 class="font-semibold text-white mb-5 pb-3 border-b border-dark-border">Personal Information</h3>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">First Name</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Last Name</label>
+                            {{ form.last_name }}
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Email</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Phone</label>
+                        {{ form.phone }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Bio</label>
+                        {{ form.bio }}
+                    </div>
+                </div>
+
+                <div class="bg-dark-card border border-dark-border rounded-2xl p-6">
+                    <h3 class="font-semibold text-white mb-5 pb-3 border-b border-dark-border">Business Information</h3>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Company</label>
+                            {{ form.company }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Website</label>
+                            {{ form.website }}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Hourly Rate (₹)</label>
+                            {{ form.hourly_rate }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Currency</label>
+                            {{ form.currency }}
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Address</label>
+                        {{ form.address }}
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3">
+                    <a href="{% url 'dashboard' %}"
+                        class="px-6 py-2.5 rounded-xl border border-dark-border text-slate-400 hover:text-white hover:border-slate-500 transition-all text-sm font-medium">Cancel</a>
+                    <button type="submit" class="px-8 py-2.5 rounded-xl text-white text-sm font-bold transition-all btn-grad"
+                        onmouseover="this.style.boxShadow='0 8px 25px rgba(255,92,0,0.4)'"
+                        onmouseout="this.style.boxShadow='none'">
+                        <i class="fas fa-save mr-2"></i> Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .input-field {
+        width: 100%;
+        background: #0F172A;
+        border: 1px solid #334155;
+        border-radius: 0.75rem;
+        padding: 0.625rem 1rem;
+        color: #F1F5F9;
+        font-size: 0.875rem;
+        transition: border-color 0.2s;
+        outline: none;
+    }
+
+    .input-field:focus {
+        border-color: #6366F1;
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+
+    .input-field::placeholder {
+        color: #64748B;
+    }
+</style>
+{% endblock %}
